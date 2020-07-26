@@ -4,6 +4,5 @@ This wiki contains information about how to install and use routopsy as well as 
 
 ## Table of Contents
 
-1. Installation
-2. [Routopsy](https://github.com/sensepost/routopsy/wiki/Routopsy)
-3. [Playground](https://github.com/sensepost/routopsy/wiki/Playground)
+1. [Routopsy](https://github.com/sensepost/routopsy/wiki/Routopsy)
+2. [Playground](https://github.com/sensepost/routopsy/wiki/Playground)
