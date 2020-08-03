@@ -2,9 +2,10 @@ Lorem ipsum
 
 ## Prerequisites
 
-1. [python3](https://www.python.org/downloads/)
-2. [pip](https://pip.pypa.io/en/stable/installing/)
-3. [virtualenv](https://virtualenv.pypa.io/en/latest/installation.html) - optional
+1. [docker](https://www.docker.com/get-started)
+2. [python3](https://www.python.org/downloads/)
+3. [pip](https://pip.pypa.io/en/stable/installing/)
+4. [virtualenv](https://virtualenv.pypa.io/en/latest/installation.html) - optional
 
 ## Installation and Setup
 
