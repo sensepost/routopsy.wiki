@@ -13,7 +13,7 @@ We recommend that you install routopsy within a [virtual environment](https://re
 ### With a virtual environment
 
 1. `git clone https://github.com/sensepost/routopsy`
-2. `virtualenv3 -p python3 env`
+2. `virtualenv -p python3 env`
 3. `source env/bin/activate`
 4. `pip install -r requirements.txt`
 
