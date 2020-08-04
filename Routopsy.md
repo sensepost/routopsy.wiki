@@ -27,4 +27,5 @@ When in doubt, `--help`
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/help.png)
 
-[DRP specific usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage)
+[DRP specific usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage)  
+[FHRP specific usage](https://github.com/sensepost/routopsy/wiki/FHRP-Usage)
