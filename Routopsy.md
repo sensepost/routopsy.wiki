@@ -73,3 +73,5 @@ To verify that routing information has been learnt, the `show ip route` command 
 It is also possible to verify this by specifying the `route -n` command on the attacker machine. The routopsy-frr docker container is built using the docker host network, which results in DRP learnt routes installed into the host OS routing table.
 
 ![](https://github.com/sensepost/routopsy/raw/master/drp_attack_5.png)
+
+At this point, you've learnt about some new hosts/networks and you can enumerate and attack from your host/attacker OS.
