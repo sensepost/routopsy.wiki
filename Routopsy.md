@@ -1,5 +1,3 @@
-Lorem ipsum
-
 ## Prerequisites
 
 1. [docker](https://www.docker.com/get-started)
