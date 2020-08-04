@@ -31,8 +31,8 @@ When in doubt, `--help`
 
 ### DRP 
 
-1. [Scan](Scan)
-2. Attack 
+1. [Scan](#Scan)
+2. [Attack](#Attack)
 3. Inject/Redirect
 4. Inject-Local/Redirect-Local
 
@@ -52,3 +52,24 @@ A scan can be performed with/without the `--protocol` flag, and when negated all
 As mentioned above the scan flag will build config templates and save them to `/tmp/config`, should the `--path` flag be negated. Feel free to inspect them :) The example below contains the necessary configuration required to join an identified OSPF process.
 
 ![](https://github.com/sensepost/routopsy/raw/master/drp_config_template_example_1.png)
+
+### Attack
+The attack module will imply `--scan`, but will go one step further and mount the config templates into a frrouting docker container. The result of this is that Routopsy is able to establish a neighbor adjacency with an identified protocol and subsequently learns routing information which is automatically shared with the attackers host. This is achieved using docker host networking.
+
+To perform an attack, set your `--interface`, specify the `--attack`, `--target` and `--count` flags. Notice that the `--target` flag has now been incudled. This is the routing device you have identified to be vulnerable. 
+
+![](https://github.com/sensepost/routopsy/raw/master/drp_attack_1.png)
+
+A config template will be built and added to the routopsy-frr docker container. This can be confirmed by accessing the router shell using the `docker exec -it routopsy-frr vtysh` command. Any manual routing configuration can also be configured from this interface.
+
+![](https://github.com/sensepost/routopsy/raw/master/drp_attack_2.png)
+
+![](https://github.com/sensepost/routopsy/raw/master/drp_attack_3.png)
+
+To verify that routing information has been learnt, the `show ip route` command can be specified within the router shell. It is also possible to filter the routing table for protocol specific routes by modifying the command slighty to `show ip route {protocol}`
+
+![](https://github.com/sensepost/routopsy/raw/master/drp_attack_4.png)
+
+It is also possible to verify this by specifying the `route -n` command on the attacker machine. The routopsy-frr docker container is built using the docker host network, which results in DRP learnt routes installed into the host OS routing table.
+
+![](https://github.com/sensepost/routopsy/raw/master/drp_attack_5.png)
