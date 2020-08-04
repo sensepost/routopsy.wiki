@@ -38,7 +38,7 @@ When in doubt, `--help`
 5. [Inject-local](#Inject-local)
 6. [Redirect-local](#Redirect-local)
 
-#### Scan
+### Scan
 The purpose of the scan module is to identify potential vulnerabilities and to build 'config templates' which will be used to a configure an instance of a frrrouting docker container, should you chose to attack the protocol. Take note that the scan module will not build the container/perform any attacks, this is the vulnerability identification phase.
 
 To perform a scan, set your `--interface`, specify the `--scan` flag and specify the amount of packets you want to scan with `--count`. 
@@ -56,6 +56,8 @@ As mentioned above the scan flag will build config templates and save them to `/
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_config_template_example_1.png)
 
 ### Attack
+**NB!** Remember to use the `--clean` flag when you are done with `--attack` commands.
+
 The attack module will imply `--scan`, but will go one step further and mount the config templates into a frrouting docker container. The result of this is that Routopsy is able to establish a neighbor adjacency with an identified protocol and subsequently learns routing information which is automatically shared with the attackers host. This is achieved using docker host networking.
 
 To perform an attack, set your `--interface`, specify the `--attack`, `--target` and `--count` flags. Notice that the `--target` flag has now been incudled. This is the routing device you have identified to be vulnerable. 
@@ -78,10 +80,52 @@ It is also possible to verify this by specifying the `route -n` command on the a
 
 At this point, you've learnt about some new hosts/networks and you can enumerate and attack from your host/attacker OS.
 
-#### Inject
+**NB!** Remember to use the `--clean` flag when you are done with `--attack` commands.
 
-#### Redirect
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_6.png)
 
-#### Inject-local
+### Inject
 
-#### Redirect-local
+**NB!** Remember to use the `--clean` flag when you are done with `--inject` commands.
+
+The inject subcommand will imply `--attack`, which will subsequently imply `--scan` as well. As with attack, configuration templates will be mounted into a frrouting docker container. The `--inject` flag will also advertise networks into the relevant DRP. This is accomplished by creating a static route, redistributing that route into the relevant DRP, and finally allowing a route-map will to route traffic onto the host OS's default gateway.
+
+To perform an inject attack, set your `--interface`, `--target`, `--count`, `--protocol` and `--inject` flag, where the inject flag will be the host/network you want to perform a Person-in-the-Middle attack against.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_7.png)
+
+The configuration template applied to the routopsy-frr docker container is shown below. You may have different requirements, and could then fall back to the `--attack` flag and configure the virtual router as you wish.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_8.png)
+
+At this point you should be able to observe all traffic destined to 169.90.0.0/16.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_9.png)
+
+**NB!** Remember to use the `--clean` flag when you are done with `--inject` commands.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_10.png)
+
+### Redirect
+
+**NB!** Remember to use the `--clean` flag when you are done with `--redirect` commands.
+
+The only difference between the inject and redirect command is that an iptables DNAT rule is added. The rule prevents traffic to be routed towards the default gateway and terminates the connection on the host OS. This could be useful in a honeypot scenario, or perhaps you would want to forward the traffic elsewhere using something like socat.
+
+To perform a redirect attack, set your `--interface`, `--target`, `--count`, `--protocol` and `--redirect` flag, where the redirect flag will be the host/network you want to perform a Person-in-the-Middle attack against.
+
+In the example below, a redirect attack is performed against the 1.3.3.0/24 network. A socat listener is configured on the attacker host which forwards traffic onto a SSH honeypot.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_11.png)
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_12.png)
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_13.png)
+
+**NB!** Remember to use the `--clean` flag when you are done with `--redirect` commands.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_14.png)
+
+### Inject-local
+
+### Redirect-local
