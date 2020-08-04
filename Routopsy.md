@@ -36,7 +36,7 @@ When in doubt, `--help`
 5. [Local Attacks](#Local)
 
 ### Scan
-The purpose of the scan module is to identify potential vulnerabilities and to build 'config templates' which will be used to a configure an instance of a frrrouting docker container, should you chose to attack the protocol. Take note that the scan module will not build the container/perform any attacks, this is the vulnerability identification phase.
+The purpose of the scan module is to identify potential vulnerabilities and to build 'config templates' which will be used later to configure an instance of a [frrouting](https://frrouting.org/) docker container, should you chose to attack the protocol. Take note that the scan module will not build the container/perform any attacks, this is the vulnerability identification phase.
 
 To perform a scan, set your `--interface`, specify the `--scan` flag and specify the amount of packets you want to scan with `--count`. 
 
@@ -55,7 +55,7 @@ As mentioned above the scan flag will build config templates and save them to `/
 ### Attack
 **NB!** Remember to use the `--clean` flag when you are done with `--attack` commands.
 
-The attack module will imply `--scan`, but will go one step further and mount the config templates into a frrouting docker container. The result of this is that Routopsy is able to establish a neighbor adjacency with an identified protocol and subsequently learns routing information which is automatically shared with the attackers host. This is achieved using docker host networking.
+The attack module will imply `--scan`, but will go one step further and mount the config templates into a [frrouting](https://frrouting.org/) docker container. The result of this is that Routopsy is able to establish a neighbor adjacency with an identified protocol and subsequently learns routing information which is automatically shared with the attackers host. This is achieved using docker host networking.
 
 To perform an attack, set your `--interface`, specify the `--attack`, `--target` and `--count` flags. Notice that the `--target` flag has now been incudled. This is the routing device you have identified to be vulnerable. 
 
@@ -85,7 +85,7 @@ At this point, you've learnt about some new hosts/networks and you can enumerate
 
 **NB!** Remember to use the `--clean` flag when you are done with `--inject` commands.
 
-The inject subcommand will imply `--attack`, which will subsequently imply `--scan` as well. As with attack, configuration templates will be mounted into a frrouting docker container. The `--inject` flag will also advertise networks into the relevant DRP. This is accomplished by creating a static route, redistributing that route into the relevant DRP, and finally allowing a route-map will to route traffic onto the host OS's default gateway.
+The inject subcommand will imply `--attack`, which will subsequently imply `--scan` as well. As with attack, configuration templates will be mounted into a [frrouting](https://frrouting.org/) docker container. The `--inject` flag will also advertise networks into the relevant DRP. This is accomplished by creating a static route, redistributing that route into the relevant DRP, and finally allowing policy-based routing to route traffic onto the host OS's default gateway.
 
 To perform an inject attack, set your `--interface`, `--target`, `--count`, `--protocol` and `--inject` flag, where the inject flag will be the host/network you want to perform a Person-in-the-Middle attack against.
 
@@ -107,7 +107,7 @@ At this point you should be able to observe all traffic destined to 169.90.0.0/1
 
 **NB!** Remember to use the `--clean` flag when you are done with `--redirect` commands.
 
-The only difference between the inject and redirect command is that an iptables DNAT rule is added. The rule prevents traffic to be routed towards the default gateway and terminates the connection on the host OS. This could be useful in a honeypot scenario, or perhaps you would want to forward the traffic elsewhere using something like socat.
+The only difference between the inject and redirect command is that an iptables DNAT rule is added. The rule prevents traffic to be routed towards the default gateway and terminates the connection on the attacker/host OS. This could be useful in a honeypot scenario, or perhaps when you would want to forward the traffic elsewhere using something like socat.
 
 To perform a redirect attack, set your `--interface`, `--target`, `--count`, `--protocol` and `--redirect` flag, where the redirect flag will be the host/network you want to perform a Person-in-the-Middle attack against.
 
