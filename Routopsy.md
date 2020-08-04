@@ -24,3 +24,13 @@ We recommend that you install routopsy within a [virtual environment](https://re
 2. `pip install -r requirements.txt`
 
 ## Usage
+
+### DRP 
+
+1. Scan
+2. Attack
+3. Inject/Redirect
+4. Inject-Local/Redirect-Local
+
+#### Scan
+
