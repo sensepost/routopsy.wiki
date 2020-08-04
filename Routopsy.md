@@ -35,3 +35,7 @@ We recommend that you install routopsy within a [virtual environment](https://re
 #### Scan
 
 ![](https://github.com/sensepost/routopsy/raw/master/drp_scan.png)
+
+![](https://github.com/sensepost/routopsy/raw/master/drp_scan_2.png)
+
+![Scanning for OSPF only](https://github.com/sensepost/routopsy/raw/master/drp_scan_2.png)
