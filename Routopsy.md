@@ -31,8 +31,8 @@ When in doubt, `--help`
 
 ### DRP 
 
-1. Scan
-2. Attack
+1. [Scan](Scan)
+2. Attack 
 3. Inject/Redirect
 4. Inject-Local/Redirect-Local
 
