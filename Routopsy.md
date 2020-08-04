@@ -34,3 +34,4 @@ We recommend that you install routopsy within a [virtual environment](https://re
 
 #### Scan
 
+![](https://github.com/sensepost/routopsy/raw/master/drp_scan.png)
