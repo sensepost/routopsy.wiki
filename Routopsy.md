@@ -33,8 +33,10 @@ When in doubt, `--help`
 
 1. [Scan](#Scan)
 2. [Attack](#Attack)
-3. Inject/Redirect
-4. Inject-Local/Redirect-Local
+3. [Inject](#Inject)
+4. [Redirect](#Redirect)
+5. [Inject-local](#Inject-local)
+6. [Redirect-local](#Redirect-local)
 
 #### Scan
 The purpose of the scan module is to identify potential vulnerabilities and to build 'config templates' which will be used to a configure an instance of a frrrouting docker container, should you chose to attack the protocol. Take note that the scan module will not build the container/perform any attacks, this is the vulnerability identification phase.
@@ -75,3 +77,11 @@ It is also possible to verify this by specifying the `route -n` command on the a
 ![](https://github.com/sensepost/routopsy/raw/master/drp_attack_5.png)
 
 At this point, you've learnt about some new hosts/networks and you can enumerate and attack from your host/attacker OS.
+
+#### Inject
+
+#### Redirect
+
+#### Inject-local
+
+#### Redirect-local
