@@ -31,3 +31,17 @@ Observe now that the default gateway of the victim has changed.
 ![](https://github.com/sensepost/routopsy/blob/master/docs/images/hsrp_attack_3.png)
 
 #### VRRP
+
+To perform an VRRP attack, set the `--interface`, `--attack`, `--target` and `--count` flags. Additionally, the protocol flag should be set to `--protocol vrrp`. The target you are setting could be identified in the scan phase as mentioned above. 
+
+Below you can observe a victim performing a traceroute to 8.8.8.8 and before the attack is performed.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_2.png)
+
+The attack is performed.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_1.png)
+
+Observe now that the default gateway of the victim has changed.
+
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_1.png)
