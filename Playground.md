@@ -27,5 +27,11 @@ After an attack is performed on the interface attached to the 172.29.0.0/16 netw
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_drp_5.png)
 
-Feel free to play around with the `--inject` and `--redirect` flags within the playen. For further information regarding the operation of these flags refer to [DRP-Usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage)
+Feel free to play around with the `--inject` and `--redirect` flags within the playen. For further information regarding the operation of these flags refer to [DRP-Usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage).
+
+### FHRP 
+
+1. git clone https://github.com/sensepost/routopsy.git
+2. bash routopsy/blob/master/playground/FHRP/vulnerable_vrrp_network.sh up
+
 
