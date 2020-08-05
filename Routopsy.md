@@ -7,7 +7,7 @@
 
 ## Installation and Setup
 
-We recommend that you install routopsy within a [virtual environment](https://realpython.com/python-virtual-environments-a-primer/) so that any currently installed packages don't clash with the packages rotuopsy makes use of.
+We recommend that you install routopsy within a [virtual environment](https://realpython.com/python-virtual-environments-a-primer/) so that any currently installed packages don't clash with the packages routopsy makes use of.
 
 ### With a virtual environment
 
