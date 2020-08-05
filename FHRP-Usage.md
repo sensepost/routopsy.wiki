@@ -44,4 +44,4 @@ The attack is performed.
 
 Observe now that the default gateway of the victim has changed.
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_1.png)
+![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_3.png)
