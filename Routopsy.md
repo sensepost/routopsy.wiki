@@ -27,10 +27,6 @@ When in doubt, `--help`
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/help.png)
 
-For Dynamic Routing Protocol (DRP) related usage head over to:
+For Dynamic Routing Protocol (DRP) related usage head over to [DRP specific usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage).
 
-[DRP specific usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage)
-
-For First-Hop Redundancy Protocol (FHRP) related usage head over to:
-
-[FHRP specific usage](https://github.com/sensepost/routopsy/wiki/FHRP-Usage)
+For First-Hop Redundancy Protocol (FHRP) related usage head over to [FHRP specific usage](https://github.com/sensepost/routopsy/wiki/FHRP-Usage).
