@@ -31,6 +31,10 @@ After an attack is performed on the interface attached to the 172.29.0.0/16 netw
 
 Feel free to play around with the `--inject` and `--redirect` flags within the playground. For further information regarding the operation of these flags refer to [DRP-Usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage).
 
+#### Cleaning Up
+
+`docker-compose -f routopsy/blob/master/playground/DRP/minilab.yml down`
+
 ### FHRP 
 
 1. git clone https://github.com/sensepost/routopsy.git
@@ -59,3 +63,7 @@ Perform the attack.
 Observe the VICTIM's routing after the attack has been performed.
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_fhrp_5.png)
+
+#### Cleaning Up 
+
+`bash routopsy/blob/master/playground/FHRP/vulnerable_vrrp_network.sh down`
