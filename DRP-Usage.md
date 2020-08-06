@@ -9,11 +9,11 @@
 ### Scan
 The purpose of the scan module is to identify potential vulnerabilities and to build 'config templates' which will be used later in the attack command to configure an instance of a [frrouting](https://frrouting.org/) docker container. Take note that the scan module will not build the container/perform any attacks, this is the vulnerability identification phase.
 
-To perform a scan, set your `--interface`, specify the `--scan` flag and specify the amount of packets you want to scan with `--count`. 
+To perform a scan, set your `--interface`, specify the `--scan` flag and specify the `--count` which is the amount of packets you want to scan with. 
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_scan.png)
 
-A scan can be performed with/without the `--protocol` flag, and when negated all protocols are considered. If you would like to identify specific protocol/s you may specify one or many protocols.
+A scan can be performed with/without the `--protocol` flag, when not set, all protocols are considered. If you would like to identify specific protocol/s you may specify one or many protocols.
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_scan_3.png)
 
@@ -27,9 +27,9 @@ The example below contains the necessary configuration required to join an ident
 ### Attack
 **NB!** Remember to use the `--clean` flag when you are done with `--attack` commands.
 
-The attack module will imply `--scan`, but will go one step further and mount the config templates into a [frrouting](https://frrouting.org/) docker container. The result of this is that Routopsy is able to establish a neighbor adjacency with an identified protocol and subsequently learns routing information which is automatically shared with the attackers host. This is achieved using docker host networking.
+The attack module will imply `--scan`, but will go one step further and mount the config templates into a [frrouting](https://frrouting.org/) docker container. The result of this is that routopsy is able to establish a neighbour adjacency with an identified protocol and subsequently learns routing information which is automatically shared with the attackers host. This is achieved using docker host networking.
 
-To perform an attack, set your `--interface`, specify the `--attack`, `--target` and `--count` flags. Notice that the `--target` flag has now been incudled. This is the routing device you have identified to be vulnerable. 
+To perform an attack, set your `--interface`, specify the `--attack`, `--target` and `--count` flags. Notice that the `--target` flag has now been included. This is the routing device you have identified to be vulnerable. 
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_1.png)
 
@@ -39,7 +39,7 @@ A config template will be built and added to the routopsy-frr docker container. 
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_3.png)
 
-To verify that routing information has been learnt, the `show ip route` command can be specified within the router shell. It is also possible to filter the routing table for protocol specific routes by modifying the command slighty to `show ip route {protocol}`
+To verify that routing information has been learnt, the `show ip route` command can be specified within the router shell. It is also possible to filter the routing table for protocol specific routes by modifying the command slightly to `show ip route {protocol}`
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_4.png)
 
@@ -57,7 +57,7 @@ At this point, you've learnt about some new hosts/networks and you can enumerate
 
 **NB!** Remember to use the `--clean` flag when you are done with `--inject` commands.
 
-The inject subcommand will imply `--attack`, which will subsequently imply `--scan` as well. As with attack, configuration templates will be mounted into a [frrouting](https://frrouting.org/) docker container. The `--inject` flag will also advertise networks into the relevant DRP. This is accomplished by creating a static route, redistributing that route into the relevant DRP, and finally allowing policy-based routing to route traffic towards the host OS's default gateway.
+The inject sub-command will imply `--attack`, which will subsequently imply `--scan` as well. As with attack, configuration templates will be mounted into a [frrouting](https://frrouting.org/) docker container. The `--inject` flag will also advertise networks into the relevant DRP. This is accomplished by creating a static route, redistributing that route into the relevant DRP, and finally allowing policy-based routing to route traffic towards the host OS's default gateway.
 
 To perform an inject attack, set your `--interface`, `--target`, `--count`, `--protocol` and `--inject` flag, where the inject flag will be the host/network you want to perform a Person-in-the-Middle attack against.
 
@@ -103,7 +103,7 @@ The local variant of the inject and redirect flags manipulate how traffic enters
 
 To perform a local attack, set your `--interface`, `--target`, `--count`, `--protocol` and `--inject-local` or `--redirect-local` flag followed by the host on your local subnet which you are attacking.
 
-The example below demonstrates interception of traffic sourced from 10.0.6.0/24 destined to a host on the same network as the attacker (192.168.76.212). For the local attacks, two docker containers are built, an inner and an outer container. The purpose of the inner container is to advertise a network (The one we are attacking) into the ospf process. The outer container will forward this into the larger network but will NOT install this newly advertised network/route into it's own routing table. The result of this is that return traffic is sent to the outer container and then forwarded onto the legimate host. Negating the routing update from the inner container allows us to forward the traffic onto the legitimate host, instead of the inner container.
+The example below demonstrates interception of traffic sourced from 10.0.6.0/24 destined to a host on the same network as the attacker (192.168.76.212). For the local attacks, two docker containers are built, an inner and an outer container. The purpose of the inner container is to advertise a network (The one we are attacking) into the OSPF process. The outer container will forward this into the larger network but will NOT install this newly advertised network/route into it's own routing table. The result of this is that return traffic is sent to the outer container and then forwarded onto the legitimate host. Negating the routing update from the inner container allows us to forward the traffic onto the legitimate host, instead of the inner container.
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_15.png)
 
