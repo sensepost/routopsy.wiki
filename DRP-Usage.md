@@ -7,7 +7,7 @@
 5. [Local Attacks](#Local)
 
 ### Scan
-The purpose of the scan module is to identify potential vulnerabilities and to build 'config templates' which will be used later to configure an instance of a [frrouting](https://frrouting.org/) docker container, should you chose to attack the protocol. Take note that the scan module will not build the container/perform any attacks, this is the vulnerability identification phase.
+The purpose of the scan module is to identify potential vulnerabilities and to build 'config templates' which will be used later in the attack command to configure an instance of a [frrouting](https://frrouting.org/) docker container. Take note that the scan module will not build the container/perform any attacks, this is the vulnerability identification phase.
 
 To perform a scan, set your `--interface`, specify the `--scan` flag and specify the amount of packets you want to scan with `--count`. 
 
@@ -19,7 +19,8 @@ A scan can be performed with/without the `--protocol` flag, and when negated all
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_scan_2.png)
 
-As mentioned above the scan flag will build config templates and save them to `/tmp/config`, should the `--path` flag be negated. Feel free to inspect them :) The example below contains the necessary configuration required to join an identified OSPF process.
+As mentioned above the scan flag will build config templates and save them to `/tmp/config`, should the `--path` flag be negated. Feel free to inspect them :)  
+The example below contains the necessary configuration required to join an identified OSPF process.
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_config_template_example_1.png)
 
@@ -56,7 +57,7 @@ At this point, you've learnt about some new hosts/networks and you can enumerate
 
 **NB!** Remember to use the `--clean` flag when you are done with `--inject` commands.
 
-The inject subcommand will imply `--attack`, which will subsequently imply `--scan` as well. As with attack, configuration templates will be mounted into a [frrouting](https://frrouting.org/) docker container. The `--inject` flag will also advertise networks into the relevant DRP. This is accomplished by creating a static route, redistributing that route into the relevant DRP, and finally allowing policy-based routing to route traffic onto the host OS's default gateway.
+The inject subcommand will imply `--attack`, which will subsequently imply `--scan` as well. As with attack, configuration templates will be mounted into a [frrouting](https://frrouting.org/) docker container. The `--inject` flag will also advertise networks into the relevant DRP. This is accomplished by creating a static route, redistributing that route into the relevant DRP, and finally allowing policy-based routing to route traffic towards the host OS's default gateway.
 
 To perform an inject attack, set your `--interface`, `--target`, `--count`, `--protocol` and `--inject` flag, where the inject flag will be the host/network you want to perform a Person-in-the-Middle attack against.
 
@@ -120,7 +121,7 @@ For demonstration purposes, an SMB session is established to the SMB server on t
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_attack_17.png)
 
-The only difference the `--redirect-local` flag would introduce, would again be a DNAT iptables rule, as mentioned above in the Redirect section.
+The only difference the `--redirect-local` flag would introduce, would again be a DNAT iptables rule, as mentioned above in the [Redirect](#Redirect) section.
 
 **NB!** Remember to use the `--clean` flag when you are done with `--inject-local` or `--redirect-local` attacks.
 
