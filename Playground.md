@@ -1,4 +1,4 @@
-The purpose of the Playground is to provide users with a network which simulates the vulnerabilities that routopsy performs aatacks against.
+The purpose of the Playground is to provide users with a network which simulates the vulnerabilities that routopsy performs attacks against.
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen.png)
 
