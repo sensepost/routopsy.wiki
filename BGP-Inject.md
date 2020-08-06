@@ -46,3 +46,8 @@ Take note of the bottom two lines. The file descriptors 8 and 9, indicate that a
 
 Note the first IP address in the above command is the IP address of the host to which you want traffic redirected to, in this case the node which you have control over.
 
+A successful attack would have changed the routing table of the targeted node to include the following line:  
+
+```
+8.8.8.8         192.168.1.66    255.255.255.255 UGH   0      0        0 enp0s3
+```
