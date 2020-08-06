@@ -18,7 +18,7 @@ The attack module will sending higher priorty VRRP/HSRP packets which will resul
 
 To perform an HSRP attack, set the `--interface`, `--attack`, `--target`, `--attack-count` and `--count` flags. Additionally, the protocol flag should be set to `--protocol hsrp`. The target you are setting could be identified in the scan phase as mentioned above. The `--attack-count` flag refers to how many HSRP hello packets will be sent. As soon as this number is reached, Routopsy will perform a cleanup to restore the host to its original state.
 
-Below you can observe a victim performing a traceroute to 8.8.8.8 and before the attack is performed.
+Below you can observe a victim performing a traceroute to 8.8.8.8 before the attack is performed.
 
 ![](https://github.com/sensepost/routopsy/blob/master/docs/images/hsrp_attack_2.png)
 
@@ -34,7 +34,7 @@ Observe now that the default gateway of the victim has changed.
 
 To perform an VRRP attack, set the `--interface`, `--attack`, `--target` and `--count` flags. Additionally, the protocol flag should be set to `--protocol vrrp`. The target you are setting could be identified in the scan phase as mentioned above. 
 
-Below you can observe a victim performing a traceroute to 8.8.8.8 and before the attack is performed.
+Below you can observe a victim performing a traceroute to 8.8.8.8 before the attack is performed.
 
 ![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_2.png)
 
