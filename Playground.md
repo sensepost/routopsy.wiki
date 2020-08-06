@@ -11,7 +11,8 @@ Two .yml files are provided which can be run with `docker-compose` which will de
 
 This will create a victim and a vulnerable router which routopsy can attack. To demonstrate traffic interception and redirection two networks (172.28.0.0/16 and 172.29.0.0/16) are created. The VICTIM's default route points towards 172.28.0.1 and by performing routing attacks traffic can be redirected towards routopsy (172.29.0.1)
 
-Network layout: ![Playpen DRP](https://github.com/sensepost/routopsy/blob/master/docs/images/playpen_drp.png)
+Network layout:
+![Playpen DRP](https://github.com/sensepost/routopsy/blob/master/docs/images/playpen_drp.png)
 
 Before an attack/inject/redirect is performed two networks can be observed. The routing table of the attacker also has zero knowledge of any other networks on any of the above mentioned interfaces.
 
@@ -36,7 +37,8 @@ Feel free to play around with the `--inject` and `--redirect` flags within the p
 
 This will create VRRP master and slave containers which have been configured with a virtual IP address of 172.13.37.254. Additionally, a VICTIM container is built with a default gateway configured as the aforementioned virtual IP address (172.13.37.254). Using routopsy, it is possible to perform a gateway takeover attack and redirect traffic towards the attacker and back towards the legitimate default gateway.
 
-Network layout: ![Playpen FHRP](https://github.com/sensepost/routopsy/blob/master/docs/images/playpen_fhrp.png)
+Network layout:
+![Playpen FHRP](https://github.com/sensepost/routopsy/blob/master/docs/images/playpen_fhrp.png)
 
 A new interface will be added once the vulnerable_vrrp_network.sh is run.
 
