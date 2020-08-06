@@ -6,8 +6,8 @@ Two .yml files are provided which can be run with `docker-compose` which will de
 
 ### DRP
 
-1. git clone https://github.com/sensepost/routopsy.git
-2. docker-compose -f routopsy/blob/master/playground/DRP/minilab.yml up
+1. `git clone https://github.com/sensepost/routopsy.git`
+2. `docker-compose -f routopsy/blob/master/playground/DRP/minilab.yml up`
 
 This will create a victim and a vulnerable router which routopsy can attack. To demonstrate traffic interception and redirection two networks (172.28.0.0/16 and 172.29.0.0/16) are created. The VICTIM's default route points towards 172.28.0.1 and by performing routing attacks traffic can be redirected towards routopsy (172.29.0.1)
 
@@ -37,8 +37,8 @@ Feel free to play around with the `--inject` and `--redirect` flags within the p
 
 ### FHRP 
 
-1. git clone https://github.com/sensepost/routopsy.git
-2. bash routopsy/blob/master/playground/FHRP/vulnerable_vrrp_network.sh up
+1. `git clone https://github.com/sensepost/routopsy.git`
+2. `bash routopsy/blob/master/playground/FHRP/vulnerable_vrrp_network.sh up`
 
 This will create VRRP master and slave containers which have been configured with a virtual IP address of 172.13.37.254. Additionally, a VICTIM container is built with a default gateway configured as the aforementioned virtual IP address (172.13.37.254). Using routopsy, it is possible to perform a gateway takeover attack and redirect traffic towards the attacker and back towards the legitimate default gateway.
 
