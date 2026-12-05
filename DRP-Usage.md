@@ -119,21 +119,71 @@ sudo .venv/bin/python main.py --interface eth0 --protocol ospf --redirect 1.3.3.
 
 ## Local
 
-`--inject-local` / `--redirect-local` manipulate how traffic *enters* the
-attacker's local subnet, without touching flows that originate there. Useful when
-classic PitM (e.g. ARP spoofing) is mitigated but you can still steer a victim's
-return/ingress traffic.
+`--inject-local` and `--redirect-local` intercept traffic **destined to a host
+on the attacker's own subnet**, coming *in* from the rest of the network. Use
+them when you can't PitM a victim directly (e.g. ARP spoofing is mitigated) but
+you can still influence routing so that *ingress* traffic to a neighbour of
+yours is pulled through you first.
 
-Two containers are built: an **inner** one that advertises the attacked network
-into the protocol, and an **outer** one that forwards it into the wider network
-but uses a route-map to avoid installing the route itself — so return traffic
-reaches the outer container and is forwarded on to the legitimate host.
+### The problem a plain inject can't solve
 
-```bash
-sudo .venv/bin/python main.py --interface eth0 --protocol ospf --inject-local 192.168.76.212/32 --target 10.10.10.1
+If you just injected `H/32` (the local host) into the routing domain, your
+weaponised router would learn that route too and install it — pointing `H` at
+itself — and then it would have **no way left to reach the real `H`** to forward
+the traffic on. The flow would black-hole. The `-local` attack solves this with
+**two** routers:
+
+```
+            rest of network                     attacker's local subnet
+                  │                                      │
+   [ victim/router R ]────────[ OUTER: routopsy-frr ]────┼────[ real host H ]
+     routes H via the              (host networking)     │
+     attacker (learns H/32)          │  docker0          │
+                                     │                   │
+                              [ INNER: routopsy-peer-frr ]
+                               advertises H/32 into OSPF
 ```
 
-As with redirect, the `-local` redirect variant adds a DNAT rule.
+1. The **inner** router (`routopsy-peer-frr`, on `docker0`) originates the
+   attacked host's prefix (e.g. `H/32`) into the protocol via a static route.
+2. The **outer** router (`routopsy-frr`, host-networked, peering the real victim)
+   re-advertises that prefix into the real network, so the victim `R` now routes
+   `H` **via the attacker**.
+3. The outer carries a zebra route-map (`ip protocol ospf route-map rmap`) that
+   **denies installing the attacked prefix in the attacker's own FIB**. So the
+   attacker host keeps its original connected route to `H` and can still forward
+   the intercepted traffic on to the real `H`.
+
+The result is a transparent, one-way intercept: everything the wider network
+sends to `H` now flows **through** the attacker, while `H` itself keeps working.
+
+```bash
+# Intercept ingress traffic to a local host H (10.80.80.50), via victim router R
+sudo .venv/bin/python main.py --interface eth0 --protocol ospf \
+     --inject-local 10.80.80.50/32 --target 10.80.80.1
+```
+
+Verify: on the victim `R`, `H`'s route now points at the attacker —
+`O>* 10.80.80.50/32 via <attacker>` — yet `H` is still reachable, and a capture
+on the attacker shows the inbound traffic to `H` transiting it.
+
+### redirect-local
+
+`--redirect-local` is the same, plus an `iptables` DNAT rule that rewrites the
+intercepted traffic's destination to the attacker itself — so instead of being
+forwarded on to the real `H`, it **terminates on the attacker** (honeypot, or
+forward elsewhere with `socat`).
+
+```bash
+sudo .venv/bin/python main.py --interface eth0 --protocol ospf \
+     --redirect-local 10.80.80.50/32 --target 10.80.80.1
+```
+
+> Both `-local` attacks rely on the attacker host forwarding traffic, which
+> Routopsy enables (`net.ipv4.ip_forward=1`) for the duration and restores on
+> `--clean`. Convergence is slower than a normal inject: the attack builds a
+> second OSPF adjacency over `docker0`, so on a broadcast segment allow ~1–2
+> minutes for the DR election and LSAs before the route appears on the victim.
 
 ---
 
