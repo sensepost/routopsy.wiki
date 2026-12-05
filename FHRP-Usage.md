@@ -1,47 +1,54 @@
-### FHRP 
+# FHRP usage
 
-1. [Scan](#Scan)
-2. [Attack](#Attack)
+First-Hop Redundancy Protocol attacks cover **HSRP (v1 & v2)** and **VRRP**. The
+goal is a gateway takeover: become the active/master router so the victims send
+their traffic through you.
 
-### Scan
+All commands run as root from `routopsy-toolkit/`.
 
-The purpose of the scan module is to identify vulnerable HSRP/VRRP configurations.
-To perform a scan, set your `--interface`, specify the `--scan` flag and specify the amount of packets you want to scan with `--count`. Set the `--protocol` flag with either hsrp, vrrp or both.
+## Scan
 
-![](https://github.com/sensepost/routopsy/blob/master/docs/images/fhrp_scan.png)
+Identify vulnerable HSRP/VRRP speakers. Set `--interface`, `--scan`, a `--count`,
+and `--protocol` (`hsrp`, `vrrp`, or both):
 
-### Attack
+```bash
+sudo .venv/bin/python main.py --interface eth0 --protocol hsrp vrrp --scan
+```
 
-The attack module will sending higher priorty VRRP/HSRP packets which will result in the attacker machine becoming the default gateway for the network you are attacking.
+An unauthenticated advertisement (HSRP with no/weak auth, VRRP `authtype none`)
+is reported as vulnerable, along with the speaker's address and priority.
 
-#### HSRP
+## Attack
 
-To perform an HSRP attack, set the `--interface`, `--attack`, `--target`, `--attack-count` and `--count` flags. Additionally, the protocol flag should be set to `--protocol hsrp`. The target you are setting could be identified in the scan phase as mentioned above. The `--attack-count` flag refers to how many HSRP hello packets will be sent. As soon as this number is reached, Routopsy will perform a cleanup to restore the host to its original state.
+The attack sends higher-priority HSRP/VRRP messages so the attacker wins the
+election and becomes the gateway for the targeted group.
 
-Below you can observe a victim performing a traceroute to 8.8.8.8 before the attack is performed.
+### HSRP
 
-![](https://github.com/sensepost/routopsy/blob/master/docs/images/hsrp_attack_2.png)
+Set `--interface`, `--attack`, `--target`, `--protocol hsrp`, and
+`--attack-count` (how many HSRP hello packets to send — Routopsy cleans up and
+restores the original state once this many have been sent):
 
-The attack is performed.
+```bash
+sudo .venv/bin/python main.py --interface eth0 --protocol hsrp --attack --target <group-ip> --attack-count 100
+```
 
-![](https://github.com/sensepost/routopsy/blob/master/docs/images/hsrp_attack_1.png)
+After the attack the victims' default gateway points at the attacker (confirm
+with a `traceroute` from a victim before and after).
 
-Observe now that the default gateway of the victim has changed.
+### VRRP
 
-![](https://github.com/sensepost/routopsy/blob/master/docs/images/hsrp_attack_3.png)
+Set `--interface`, `--attack`, `--target`, and `--protocol vrrp`. Routopsy
+deploys a weaponised keepalived container that advertises a higher priority and
+takes over the virtual IP:
 
-#### VRRP
+```bash
+sudo .venv/bin/python main.py --interface eth0 --protocol vrrp --attack --target <vrid-vip>
+```
 
-To perform an VRRP attack, set the `--interface`, `--attack`, `--target` and `--count` flags. Additionally, the protocol flag should be set to `--protocol vrrp`. The target you are setting could be identified in the scan phase as mentioned above. 
+Remember to `--clean` when finished.
 
-Below you can observe a victim performing a traceroute to 8.8.8.8 before the attack is performed.
+---
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_2.png)
-
-The attack is performed.
-
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_1.png)
-
-Observe now that the default gateway of the victim has changed.
-
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/vrrp_attack_3.png)
+The [Playground](Playground) ships a vulnerable VRRP master/backup network to
+practise against.

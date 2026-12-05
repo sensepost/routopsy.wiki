@@ -1,9 +1,24 @@
-## Welcome to the routopsy wiki!
+# Routopsy wiki
 
-This wiki contains information about how to install and use routopsy as well as the playground.
+Routopsy is a toolkit for attacking often-overlooked networking protocols —
+Dynamic Routing Protocols (DRP) and First-Hop Redundancy Protocols (FHRP). Most
+attacks use a weaponised "virtual router" (an [FRRouting](https://frrouting.org/)
+container) rather than reimplementing each protocol, so Routopsy can establish a
+real adjacency with a target and inject or redirect traffic.
 
-## Table of Contents
+## Contents
 
-1. [Routopsy](https://github.com/sensepost/routopsy/wiki/Routopsy)
-2. [Playground](https://github.com/sensepost/routopsy/wiki/Playground)
-3. [BGP Injection](https://github.com/sensepost/routopsy/wiki/BGP-Inject)
+1. **[Routopsy](Routopsy)** — requirements, install, and the flag reference.
+2. **[DRP usage](DRP-Usage)** — OSPF, RIP, EIGRP, IS-IS and BGP: scan, attack, inject, redirect, local.
+3. **[FHRP usage](FHRP-Usage)** — HSRP and VRRP gateway takeover.
+4. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
+5. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
+
+## Supported protocols
+
+| Class | Protocols |
+|-------|-----------|
+| DRP   | OSPFv2, RIPv2, EIGRP, IS-IS, BGP |
+| FHRP  | HSRP (v1 & v2), VRRP |
+
+> Only run Routopsy against networks you are authorised to test.

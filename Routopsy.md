@@ -1,32 +1,78 @@
-## Prerequisites
+# Installing and running Routopsy
 
-1. [docker](https://www.docker.com/get-started)
-2. [python3](https://www.python.org/downloads/)
-3. [pip](https://pip.pypa.io/en/stable/installing/)
-4. [virtualenv](https://virtualenv.pypa.io/en/latest/installation.html) - optional
+## Requirements
 
-## Installation and Setup
+Routopsy drives the Linux routing stack and `iptables` directly and deploys its
+virtual routers as Docker containers, so it **must run on Linux as root** with a
+working Docker daemon. (macOS/WSL can install the Python dependencies but cannot
+run the attacks — no Linux routing stack or host networking.)
 
-We recommend that you install routopsy within a [virtual environment](https://realpython.com/python-virtual-environments-a-primer/) so that any currently installed packages don't clash with the packages routopsy makes use of.
+- Linux, run as `root`
+- the `iptables` binary — iptables-nft or iptables-legacy both work; Routopsy
+  shells out to it and follows the host's `update-alternatives` choice
+- Docker (daemon running; your user must be able to reach the socket)
+- Python 3.8+ (verified on 3.12 and 3.14)
 
-### With a virtual environment
+`netifaces` is a C extension with no prebuilt wheels, so a build toolchain is
+needed to install it.
 
-1. `git clone https://github.com/sensepost/routopsy`
-2. `virtualenv -p python3 env`
-3. `source env/bin/activate`
-4. `pip install -r requirements.txt`
+### Debian / Ubuntu / Kali
 
-### Without a virtual environment
+```bash
+sudo apt update
+sudo apt install -y python3 python3-pip python3-venv gcc python3-dev iptables docker.io docker-cli
+```
 
-1. `git clone https://github.com/sensepost/routopsy`
-2. `pip install -r requirements.txt`
+> On Debian 13 (trixie) the `docker.io` package ships only the daemon — install
+> `docker-cli` as well for the `docker` client. Older releases bundle both.
 
-## Usage
+## Install
 
-When in doubt, `--help`
+Use a virtual environment so Routopsy's dependencies don't clash with system
+packages:
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/help.png)
+```bash
+git clone https://github.com/sensepost/routopsy
+cd routopsy/routopsy-toolkit
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-For Dynamic Routing Protocol (DRP) related usage head over to [DRP specific usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage).
+Dependencies are pinned in `requirements.txt` to versions verified on current
+Python (netifaces 0.11.0, scapy 2.8.0, netaddr 1.3.0, docker 7.2.0,
+pyroute2 0.9.7, colorama 0.4.6).
 
-For First-Hop Redundancy Protocol (FHRP) related usage head over to [FHRP specific usage](https://github.com/sensepost/routopsy/wiki/FHRP-Usage).
+## Running
+
+Run as root (raw sockets, route and iptables changes require it):
+
+```bash
+sudo .venv/bin/python main.py --interface <iface> [options]
+```
+
+`--help` prints the full usage and the ASCII banner.
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `--interface <iface>` | **Required.** Interface the attack is launched from. |
+| `--scan` | Sniff for vulnerable routing/FHRP traffic and report targets. |
+| `--attack` | Launch the attack against discovered targets (implies `--scan`). |
+| `--protocol {ospf,eigrp,rip,vrrp,hsrp,bgp,isis} [...]` | Restrict scan/attack to these protocols (default: all). |
+| `--target <id>` | The device with a vulnerable config to attack (from the scan). |
+| `--inject <cidr> [...]` | Advertise/inject these networks (implies `--scan --attack`). |
+| `--redirect <cidr> [...]` | Redirect this victim traffic to the attacker (adds DNAT). |
+| `--inject-local <cidr> [...]` / `--redirect-local <cidr> [...]` | Local-subnet variants (see [DRP usage](DRP-Usage#local)). |
+| `--count <n>` | Packets to capture while scanning (default 1; unlimited when `--scan-timeout` is set). |
+| `--scan-timeout <s>` | Stop the scan after `<s>` seconds even if `--count` packets haven't arrived. **Use for BGP**, whose OPEN only appears on session (re)establishment. |
+| `--attack-count <n>` | HSRP attack duration in packets (default 100). |
+| `--password <pass>` | Password for protocols using crypto/plaintext auth. |
+| `--path <dir>` | Where generated router configs are read/written (default `/tmp/config`). |
+| `--clean` | Tear down containers, iptables rules and blackhole routes. |
+
+**Always run `--clean` when you're done with an `--attack` / `--inject` /
+`--redirect` command** to restore the host.
+
+Next: [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Playground](Playground)

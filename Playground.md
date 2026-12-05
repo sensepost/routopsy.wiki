@@ -1,69 +1,91 @@
-The purpose of the playground is to provide users with a network which simulates the vulnerabilities that routopsy performs attacks against.
+# Playground
 
-Two .yml files are provided which can be run with `docker-compose` which will deploy vulnerable DRP/FHRP configurations.
+Deliberately vulnerable networks that reproduce the configurations Routopsy
+attacks, so you can practise safely on a host you control. There are two sets:
 
-## Usage
+- **[containerlab](https://containerlab.dev/) labs** (`playground/containerlab/`)
+  — recommended for the DRPs. Each puts FRR routers on a shared host-bridge
+  segment that Routopsy sniffs and attacks from the host, with a step-by-step
+  `WALKTHROUGH.md`.
+- **Docker Compose labs** (`playground/DRP/`, `playground/FHRP/`) — the original
+  labs; still the home of the FHRP/VRRP lab.
+
+> Only run these on a lab host you control — they stand up real routing/FHRP
+> daemons with weak or no authentication.
+
+## containerlab labs (DRP)
+
+Requires [containerlab](https://containerlab.dev/install/) plus Docker and root.
+
+| Lab | Protocol |
+|-----|----------|
+| `playground/containerlab/ospf/`  | OSPFv2 |
+| `playground/containerlab/rip/`   | RIPv2 |
+| `playground/containerlab/eigrp/` | EIGRP |
+| `playground/containerlab/isis/`  | IS-IS |
+| `playground/containerlab/bgp/`   | BGP (two routers, iBGP) |
+
+Each lab's `deploy.sh` creates the host bridge containerlab needs (and puts the
+host on the segment); `destroy.sh` tears it all down.
+
+```bash
+cd playground/containerlab/ospf
+./deploy.sh        # prints the exact attack commands for this lab
+
+# from routopsy-toolkit/, attack it:
+sudo .venv/bin/python main.py --interface clabospf --protocol ospf --inject 10.66.66.0/24 --target 10.10.10.1
+
+# confirm the injected route on the victim:
+sudo docker exec clab-routopsyospf-r1 vtysh -c "show ip route ospf"
+#   O>* 10.66.66.0/24 via 10.10.10.254, eth1
+
+cd playground/containerlab/ospf && ./destroy.sh
+```
+
+See each lab's `WALKTHROUGH.md` for the full scan → inject → verify flow. The
+`bgp/` lab also documents the scan-timing recipe (use `--scan-timeout` and bounce
+a non-target peer so a fresh OPEN crosses during the sniff).
+
+## Docker Compose labs
+
+Requires Docker with the Compose v2 plugin (`docker compose`).
 
 ### DRP
 
-1. `git clone https://github.com/sensepost/routopsy.git`
-2. `docker-compose -f routopsy/blob/master/playground/DRP/minilab.yml up`
+```bash
+git clone https://github.com/sensepost/routopsy
+cd routopsy/playground/DRP
+docker compose -f minilab.yml up -d
+```
 
-This will create a victim and a vulnerable router which routopsy can attack. To demonstrate traffic interception and redirection two networks (172.28.0.0/16 and 172.29.0.0/16) are created. The VICTIM's default route points towards 172.28.0.1 and by performing routing attacks traffic can be redirected towards routopsy (172.29.0.1)
+This builds a victim and a vulnerable FRR router (`frrouting/frr:v8.4.1`) running
+OSPF, RIP and EIGRP with no authentication, across two networks
+(`172.28.0.0/16` and `172.29.0.0/16`) so traffic interception can be observed.
 
-#### Network layout:  
+![DRP playground](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_drp.png)
 
-![Playpen DRP](https://github.com/sensepost/routopsy/blob/master/docs/images/playpen_drp.png)
+Point Routopsy at the interface facing the lab and run `--scan`, then
+`--inject`/`--redirect`. Tear down with:
 
-Before an attack/inject/redirect is performed two networks can be observed. The routing table of the attacker also has zero knowledge of any other networks on any of the above mentioned interfaces.
+```bash
+docker compose -f minilab.yml down
+```
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_drp_1.png)
+### FHRP (VRRP)
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_drp_2.png)
+```bash
+cd routopsy/playground/FHRP
+./vulnerable_vrrp_network.sh up      # prefers `docker compose`, falls back to docker-compose
+```
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_drp_3.png)
+This builds VRRP master and backup containers (keepalived) sharing the virtual
+IP `172.13.37.254`, plus a victim whose default gateway is that VIP — a gateway
+takeover target for `--protocol vrrp`.
 
-After an attack is performed on the interface attached to the 172.29.0.0/16 network an additional network can be observed.
+![FHRP playground](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_fhrp.png)
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_drp_4.png)
+```bash
+./vulnerable_vrrp_network.sh down
+```
 
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_drp_5.png)
-
-Feel free to play around with the `--inject` and `--redirect` flags within the playground. For further information regarding the operation of these flags refer to [DRP-Usage](https://github.com/sensepost/routopsy/wiki/DRP-Usage).
-
-#### Cleaning Up
-
-`docker-compose -f routopsy/blob/master/playground/DRP/minilab.yml down`
-
-### FHRP 
-
-1. `git clone https://github.com/sensepost/routopsy.git`
-2. `bash routopsy/blob/master/playground/FHRP/vulnerable_vrrp_network.sh up`
-
-This will create VRRP master and slave containers which have been configured with a virtual IP address of 172.13.37.254. Additionally, a VICTIM container is built with a default gateway configured as the aforementioned virtual IP address (172.13.37.254). Using routopsy, it is possible to perform a gateway takeover attack and redirect traffic towards the attacker and back towards the legitimate default gateway.
-
-#### Network layout:  
-
-![Playpen FHRP](https://github.com/sensepost/routopsy/blob/master/docs/images/playpen_fhrp.png)
-
-A new interface will be added once the vulnerable_vrrp_network.sh is run.
-
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_fhrp_1.png)
-
-Perform a scan on the interfaces/network to confirm that you are able to identify the vulnerability. Observe the VICTIM's routing before performing an attack.
-
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_fhrp_2.png)
-
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_fhrp_4.png)
-
-Perform the attack.
-
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_fhrp_3.png)
-
-Observe the VICTIM's routing after the attack has been performed.
-
-![](https://github.com/sensepost/routopsy/raw/master/docs/images/playpen_fhrp_5.png)
-
-#### Cleaning Up 
-
-`bash routopsy/blob/master/playground/FHRP/vulnerable_vrrp_network.sh down`
+See [DRP usage](DRP-Usage) and [FHRP usage](FHRP-Usage) for the attack commands.
