@@ -6,6 +6,9 @@ attacks use a weaponised "virtual router" (an [FRRouting](https://frrouting.org/
 container) rather than reimplementing each protocol, so Routopsy can establish a
 real adjacency with a target and inject or redirect traffic.
 
+**Background:** the attack premise is covered in the SensePost blog post and
+Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sensepost.com/blog/2020/routopsy-hacking-routing-with-routers/).
+
 ## Contents
 
 1. **[Routopsy](Routopsy)** — requirements, install, and the flag reference.
