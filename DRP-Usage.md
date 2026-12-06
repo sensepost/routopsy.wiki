@@ -99,8 +99,9 @@ I>* 10.88.88.0/24 [115/10] via 10.60.60.254, eth1    # IS-IS
 - **BGP** peers must accept you. Routopsy defaults the weaponised router's ASN to
   the victim's observed ASN (the internal-BGP case: a compromised iBGP peer or
   route-reflector client), and sets `next-hop-self` so the injected prefix
-  advertises correctly. For an eBGP target, edit `router bgp` in the generated
-  `<target>_bgpd.conf` to the ASN the victim expects. The victim must be willing
+  advertises correctly. For an eBGP target, pass `--asn <n>` with the ASN the
+  victim expects from this peer — the weaponised router then runs `router bgp
+  <n>` while still peering the victim's observed ASN. The victim must be willing
   to peer with you (an explicit neighbour, or a permissive `bgp listen range`).
 - **IS-IS** rides 802.3/LLC and has no IP header; Routopsy fingerprints speakers
   from their L1/L2 LAN hellos and reads the target IP from the Interface-Address
