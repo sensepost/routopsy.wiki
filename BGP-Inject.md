@@ -5,7 +5,7 @@ for a different scenario from the main toolkit's BGP support:
 
 | | How you attack | Prerequisite |
 |---|---|---|
-| **Toolkit `--protocol bgp`** | Stand up your own BGP speaker and peer with a victim router to inject routes over the session. | On-link; the victim will peer with you (explicit neighbour or permissive listen-range). See [DRP usage](DRP-Usage#inject). |
+| **Toolkit `--protocol bgp`** | Stand up your own BGP speaker and peer with a victim router to inject routes over the session. | On-link; the victim will peer with you (explicit neighbour or permissive listen-range). See [DRP usage](DRP-Usage#inject) and, for CNI clusters, [Kubernetes BGP](Kubernetes-BGP). |
 | **`bgp_inject` (this page)** | Inject routes into a node's *existing* BGP process via `ptrace`, by writing to its live BGP socket. | **Code execution on the node** (e.g. a compromised Kubernetes node running Calico/BIRD). |
 
 Use `bgp_inject` when you already control a Calico node and want to hijack the

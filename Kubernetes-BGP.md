@@ -1,0 +1,118 @@
+# Cloud-native / Kubernetes BGP
+
+Bare-metal Kubernetes clusters don't get LoadBalancer IPs or pod reachability
+for free — a component on each node speaks a routing protocol to the physical
+network so the fabric knows where those addresses live. For most clusters that
+protocol is **BGP**:
+
+| Component | What it does | Default ASN / posture |
+|---|---|---|
+| **Calico** | Each node runs BIRD, peering the ToR (or a route reflector) to advertise pod CIDRs. | AS **64512**; TCP-MD5 off by default |
+| **Cilium** | Optional BGP control plane advertises pod CIDRs / service IPs. | operator-set private ASN |
+| **MetalLB** (BGP mode) | Speaker pods advertise the LoadBalancer pool and a `/32` per service VIP. | operator-set private ASN |
+| **kube-router** | Full node-to-node + external BGP. | operator-set private ASN |
+
+The security story is the same one Routopsy exists for: these sessions are
+almost always **unauthenticated** (no TCP-MD5), run **no import policy**, and
+sit on a segment an attacker can often reach. That makes a cluster's routing as
+hijackable as any weak enterprise iBGP fabric — with a bigger blast radius,
+because you are stealing **pod traffic and service VIPs**, not just a subnet.
+
+Routopsy approaches this from two directions:
+
+| Scenario | You need | Tool |
+|---|---|---|
+| **On-link rogue peer** — bring up your own BGP speaker on the node segment and inject. | Reachability to the node's BGP segment + a peer that will talk to you (listen-range or explicit neighbour). | main toolkit `--protocol bgp` (this page) |
+| **Compromised node** — hijack the BGP session the node's speaker *already* has. | Code execution on a CNI node. | [`bgp_inject`](BGP-Inject) (separate C tool) |
+
+This page covers the on-link path. For the code-execution path see
+**[BGP Inject](BGP-Inject)**.
+
+---
+
+## 1. Recon — spot the cluster
+
+Scan the segment as usual. When a detected BGP speaker is using a **private
+ASN** (RFC 6996 — 16-bit `64512–65534`, 32-bit `4200000000–4294967294`),
+Routopsy flags it as a likely Kubernetes/CNI node, calling out Calico's default
+`64512` by name:
+
+```bash
+sudo .venv/bin/python main.py --interface eth0 --protocol bgp --scan --scan-timeout 20
+```
+```
+[+] BGP speaker 10.80.80.254 (AS 64513), router-id 10.80.80.254
+    [k8s] Likely a Kubernetes/CNI node: private ASN 64513 (RFC 6996 16-bit)
+```
+
+> BGP OPENs are only sent when a session comes up, so pair `--scan` with
+> `--scan-timeout` and, if you can, bounce a peer so a fresh OPEN crosses during
+> the capture. The same hint appears in the `--report` output.
+
+A private ASN is a *hint*, not proof — plenty of enterprises number internal
+iBGP privately too — but on a segment carrying pod CIDRs or RFC 5737 service
+pools it is a strong tell.
+
+## 2. Hijack — steal pod / service traffic
+
+Routers forward by **longest-prefix match**, so you don't need to win BGP
+best-path: you just advertise something *more specific* than what the cluster
+advertises. `--hijack` automates that.
+
+```bash
+# Steal a pod CIDR: inject the two covering /17s (both beat the cluster's /16).
+sudo .venv/bin/python main.py --interface eth0 --protocol bgp \
+     --hijack 10.244.0.0/16 --target 10.80.80.1 --scan-timeout 20
+
+# Steal a LoadBalancer pool the same way.
+sudo .venv/bin/python main.py --interface eth0 --protocol bgp \
+     --hijack 192.0.2.0/24 --target 10.80.80.1 --scan-timeout 20
+```
+
+`--hijack` implies `--scan --attack`. For each target it prints what it will
+advertise and then injects it over a session with `--target`:
+
+- **A block** (pod CIDR, LoadBalancer pool) → the two covering more-specifics one
+  bit longer (`/16`→`/17`, `/24`→`/25`). These **always** win LPM on anyone who
+  installs them, regardless of AS-path or local-pref.
+- **A `/32` host route** (a single service VIP) → you can't be more specific, so
+  Routopsy advertises the **equal** prefix. Winning then depends on BGP
+  best-path (shorter AS-path, higher local-pref on iBGP, lower router-id…), so
+  it warns you it's a best-path contest, not a guaranteed LPM win.
+
+```
+[hijack]10.244.0.0/16 -> injecting more-specifics 10.244.0.0/17, 10.244.128.0/17 (longest-prefix-match always wins).
+[hijack]192.0.2.1/32 is a host route; advertising the equal prefix 192.0.2.1/32 (relies on BGP best-path, not longest-prefix-match).
+```
+
+Under the hood this is the same weaponised FRR speaker as a plain
+[`--inject`](DRP-Usage#inject) — `--hijack` is just the more-specific maths and
+the host-route warning on top. Add `--redirect` instead of `--hijack` if you
+also want to DNAT the pulled traffic onto your host, and `--asn` for an eBGP
+peer that expects a specific ASN from you.
+
+### Where you have to stand
+
+A rogue speaker needs to be a **distinct L3 peer** on the node's BGP segment —
+its own IP, peering the victim (the ToR/route-reflector, or the node itself if
+it will peer you). In the MetalLB practice lab below the "node" and the lab host
+are the same machine, and BGP allows one session per IP pair, so you can't be a
+*separate* peer there without adding a host; see the lab's note. On a real
+cluster you typically peer **the ToR or route reflector** from another address
+on the fabric, or stand up on a segment where the nodes will accept you.
+
+## 3. Practice
+
+The **[MetalLB BGP lab](Playground#kubernetes--bgp-metallb)** stands up a real
+k3s cluster speaking BGP to an FRR ToR and advertising a LoadBalancer VIP, so
+you can see exactly what step 1 fingerprints and step 2 targets. For a clean,
+self-contained demonstration of the more-specific hijack itself (victim installs
+the injected `/25` over its own `/24`), the two-router
+[`containerlab/bgp`](Playground#containerlab-labs-drp) lab is the quickest.
+
+---
+
+> Only test clusters and networks you are authorised to. Hijacking pod or
+> service routes is disruptive — it blackholes or intercepts live cluster
+> traffic. See [Resources](Resources) for the CNI BGP background and prior
+> research.

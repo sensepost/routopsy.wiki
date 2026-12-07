@@ -10,7 +10,10 @@
 - [FHRP Usage](FHRP-Usage)
   - HSRP · VRRP · GLBP
 - [Auth Cracking](Auth-Cracking)
-- [BGP Inject (Kubernetes)](BGP-Inject)
+- [Kubernetes BGP](Kubernetes-BGP)
+  - recon · more-specific hijack
+- [BGP Inject](BGP-Inject)
+  - compromised-node session hijack
 
 ## Practice
 

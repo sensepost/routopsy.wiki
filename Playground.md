@@ -58,6 +58,40 @@ See each lab's `WALKTHROUGH.md` for the full scan → inject → verify flow. Th
 `bgp/` lab also documents the scan-timing recipe (use `--scan-timeout` and bounce
 a non-target peer so a fresh OPEN crosses during the sniff).
 
+## Kubernetes — BGP (MetalLB)
+
+`playground/kubernetes/metallb-bgp/` stands up a real **k3s** cluster that speaks
+BGP to an FRR top-of-rack router and advertises a LoadBalancer pool — the
+cloud-native routing Routopsy fingerprints and attacks. See
+[Cloud-native / Kubernetes BGP](Kubernetes-BGP) for the attack commands.
+
+```bash
+cd playground/kubernetes/metallb-bgp
+./cluster-up.sh        # minimal k3s + MetalLB (runs the k3s installer as root — review first)
+./deploy-fabric.sh     # clabk8s bridge (+ host IP) and the FRR ToR (AS 64512)
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+kubectl apply -f metallb-config.yaml   # BGPPeer -> ToR, pool 192.0.2.0/24
+kubectl apply -f sample-service.yaml   # nginx behind a LoadBalancer service
+
+# the ToR learns the pool and a /32 per service VIP over an Established session:
+sudo docker exec clab-routopsyk8stor-tor vtysh -c "show bgp ipv4 unicast"
+#   *> 192.0.2.0/24   10.80.80.254 ...      (the pool)
+#   *> 192.0.2.1/32   10.80.80.254 ...      (the LoadBalancer service IP)
+
+./destroy.sh                      # service, MetalLB config, ToR and bridge
+/usr/local/bin/k3s-uninstall.sh   # remove k3s + MetalLB entirely
+```
+
+> **Lab host only.** This installs k3s (a systemd service) and rewrites the
+> host's bridges/routing — use a throwaway VM you have console access to.
+> Needs Docker, [containerlab](https://containerlab.dev/install/), ~1.5 GB free
+> RAM and outbound internet. Requires MetalLB ≥ v0.16 on recent Kubernetes.
+> In this lab the cluster node and the lab host are the same machine, so to run
+> the Routopsy attack as a *separate* rogue peer, add a host on the `clabk8s`
+> segment (or practise the hijack mechanics on the `containerlab/bgp` lab).
+
+Full step-by-step in the lab's `WALKTHROUGH.md`.
+
 ## Docker Compose labs
 
 Requires Docker with the Compose v2 plugin (`docker compose`).

@@ -29,6 +29,19 @@ tooling the labs are built on.
 | VRRP | [RFC 5798](https://datatracker.ietf.org/doc/html/rfc5798) |
 | GLBP | Cisco-proprietary — no RFC. See Cisco's [First Hop Redundancy Protocols Configuration Guide](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipapp_fhrp/configuration/15-mt/fhp-15-mt-book.html). Wire format reverse-engineered from [Wireshark's GLBP dissector](https://www.wireshark.org/docs/dfref/g/glbp.html). |
 
+### Cloud-native / Kubernetes BGP
+
+| Topic | Reference |
+|-------|-----------|
+| Private ASNs | [RFC 6996](https://datatracker.ietf.org/doc/html/rfc6996) — reserved private AS ranges (16-bit `64512–65534`, 32-bit `4200000000–4294967294`) the CNI-node heuristic keys on |
+| Calico BGP | [Calico BGP configuration](https://docs.tigera.io/calico/latest/networking/configuring/bgp) (BIRD peering; default AS `64512`, MD5 optional) |
+| MetalLB BGP mode | [MetalLB BGP concepts](https://metallb.io/concepts/bgp/) — LoadBalancer pool + per-VIP `/32` advertisements |
+| Cilium BGP | [Cilium BGP control plane](https://docs.cilium.io/en/stable/network/bgp-control-plane/) |
+| Prior research | CyberArk, *[Attacking Kubernetes Clusters Through Your Network Plumbing: Part 2](https://www.cyberark.com/resources/all-blog-posts/attacking-kubernetes-clusters-through-your-network-plumbing-part-2)* — CNI BGP session hijacking, incl. a persistent-hijack flaw via BGP graceful restart (RFC 4724) in Calico, CVE-2021-26928 |
+
+See **[Cloud-native / Kubernetes BGP](Kubernetes-BGP)** for how Routopsy
+fingerprints and hijacks these sessions.
+
 ## Tooling
 
 - [containerlab](https://containerlab.dev/) — the lab framework the practice networks use.
@@ -39,7 +52,7 @@ tooling the labs are built on.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [Playground](Playground)
 
 ---
 
