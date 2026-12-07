@@ -110,6 +110,50 @@ self-contained demonstration of the more-specific hijack itself (victim installs
 the injected `/25` over its own `/24`), the two-router
 [`containerlab/bgp`](Playground#containerlab-labs-drp) lab is the quickest.
 
+## Persistence & Graceful Restart (CVE-2021-26928)
+
+BGP **Graceful Restart** (GR, [RFC 4724](https://datatracker.ietf.org/doc/html/rfc4724))
+is where a CNI hijack gets interesting — and it's the subject of CyberArk's
+Calico research and the (disputed) **CVE-2021-26928**.
+
+- **Why a rogue session can take over at all.** GR changes the BGP state machine
+  so a *new* TCP session can drop an ESTABLISHED one. That is what lets a rogue
+  speaker displace the node's existing session — but it also lets the legitimate
+  daemon steal it straight back, so a naive takeover isn't persistent.
+- **The persistence trick.** CyberArk's refinement was to send a spoofed
+  **NOTIFICATION** (OPEN Message Error / *Unsupported Optional Parameter*) that
+  makes the victim re-OPEN **without** the GR capability. With GR gone, a
+  returning legitimate session can no longer evict the attacker, who wins the
+  race and **locks** the session. Precondition on Calico: source from a
+  recognised node IP — a HostNetwork pod, or any pod retaining **NET_RAW** (which
+  can spoof the host IP) — not control-plane code execution.
+- **GR also outlives the attacker.** Even without that trick, a GR helper keeps
+  an injected route as **stale** for the restart timer after the session drops.
+  On the `containerlab/bgp` lab with `bgp graceful-restart` on the victim, an
+  injected `203.0.113.0/25` stays `Installed` and forwarding to a *disconnected*
+  rogue for the full restart window:
+
+  ```
+  Local, (stale)
+    10.20.20.100 from 10.20.20.100 (0.0.0.0)
+      Time until Graceful Restart stale route deleted: 116
+  ```
+
+  So even a brief rogue session can keep intercepting traffic after it's gone.
+
+Routopsy intentionally does **not** ship the capability-stripping primitive: the
+issue is patched and BIRD/Calico-config-specific, and `--hijack` already covers
+the impactful more-specific injection.
+
+### Hardening
+
+- **Authenticate the sessions** — the real fix. Set a Calico `nodeMeshPassword` /
+  per-`BGPPeer` password (TCP-MD5); patch Calico **≥ v3.16.3**, which added it.
+- **Deny the spoofing primitive** — drop **NET_RAW** from pods (Calico ships an
+  out-of-the-box policy) and avoid HostNetwork pods unless required.
+- **Restrict TCP/179** to known peers at the fabric, so a rogue can't open a
+  session even from the right segment.
+
 ---
 
 > Only test clusters and networks you are authorised to. Hijacking pod or
