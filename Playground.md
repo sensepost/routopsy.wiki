@@ -24,6 +24,7 @@ Requires [containerlab](https://containerlab.dev/install/) plus Docker and root.
 | `playground/containerlab/eigrp/` | EIGRP |
 | `playground/containerlab/isis/`  | IS-IS |
 | `playground/containerlab/bgp/`   | BGP (two routers, iBGP) |
+| `playground/containerlab/auth-cracking/` | OSPF/RIP/IS-IS/BGP, **authenticated** — for [auth cracking](Auth-Cracking) |
 
 Each lab's `deploy.sh` creates the host bridge containerlab needs (and puts the
 host on the segment); `destroy.sh` tears it all down.

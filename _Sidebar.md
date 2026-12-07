@@ -1,0 +1,21 @@
+## Routopsy
+
+- [Home](Home)
+- [Installing & Running](Routopsy)
+
+## Attacks
+
+- [DRP Usage](DRP-Usage)
+  - OSPFv2 · RIPv2 · EIGRP · IS-IS · BGP
+- [FHRP Usage](FHRP-Usage)
+  - HSRP · VRRP
+- [Auth Cracking](Auth-Cracking)
+- [BGP Inject (Kubernetes)](BGP-Inject)
+
+## Practice
+
+- [Playground](Playground)
+
+---
+
+Only test networks you are authorised to.

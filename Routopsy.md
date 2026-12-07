@@ -71,8 +71,12 @@ sudo .venv/bin/python main.py --interface <iface> [options]
 | `--password <pass>` | Password for protocols using crypto/plaintext auth. |
 | `--path <dir>` | Where generated router configs are read/written (default `/tmp/config`). |
 | `--clean` | Tear down containers, iptables rules and blackhole routes. |
+| `--crack` | Offline-crack captured authentication (see [Auth cracking](Auth-Cracking)). Self-contained mode — no target/attack needed. |
+| `--wordlist <file>` | Wordlist for `--crack`. Optional if only exporting with `--john`. |
+| `--pcap <file>` | Crack packets from this pcap instead of capturing live. |
+| `--john <file>` | Also write captured hashes as John the Ripper lines for GPU cracking. |
 
 **Always run `--clean` when you're done with an `--attack` / `--inject` /
 `--redirect` command** to restore the host.
 
-Next: [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Playground](Playground)
+Next: [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Playground](Playground)
