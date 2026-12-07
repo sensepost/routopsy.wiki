@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Installing & Running](Routopsy)
+- [Using in an Engagement](Using-Routopsy-in-an-Engagement)
 
 ## Attacks
 

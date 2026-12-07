@@ -80,4 +80,4 @@ sudo .venv/bin/python main.py --interface <iface> [options]
 **Always run `--clean` when you're done with an `--attack` / `--inject` /
 `--redirect` command** to restore the host.
 
-Next: [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Playground](Playground)
+Next: [Using in an engagement](Using-Routopsy-in-an-Engagement) · [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Playground](Playground)

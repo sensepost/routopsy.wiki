@@ -12,12 +12,14 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 ## Contents
 
 1. **[Routopsy](Routopsy)** — requirements, install, and the flag reference.
-2. **[DRP usage](DRP-Usage)** — OSPF, RIP, EIGRP, IS-IS and BGP: scan, attack, inject, redirect, local.
-3. **[FHRP usage](FHRP-Usage)** — HSRP, VRRP and GLBP gateway takeover.
-4. **[Auth cracking](Auth-Cracking)** — recover keyed-MD5 / HMAC keys offline to attack *authenticated* speakers.
-5. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
-6. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
-7. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
+2. **[Using in an engagement](Using-Routopsy-in-an-Engagement)** — bridged-VM setup and the scan → impact → crack → report workflow.
+3. **[DRP usage](DRP-Usage)** — OSPF, RIP, EIGRP, IS-IS and BGP: scan, attack, inject, redirect, local.
+4. **[FHRP usage](FHRP-Usage)** — HSRP, VRRP and GLBP gateway takeover.
+5. **[Auth cracking](Auth-Cracking)** — recover keyed-MD5 / HMAC keys offline to attack *authenticated* speakers.
+6. **[Kubernetes BGP](Kubernetes-BGP)** — fingerprint and hijack CNI (Calico/MetalLB/Cilium) BGP.
+7. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
+8. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
+9. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
 
 ## Supported protocols
 
