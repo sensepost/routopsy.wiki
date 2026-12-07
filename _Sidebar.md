@@ -8,7 +8,7 @@
 - [DRP Usage](DRP-Usage)
   - OSPFv2 · RIPv2 · EIGRP · IS-IS · BGP
 - [FHRP Usage](FHRP-Usage)
-  - HSRP · VRRP
+  - HSRP · VRRP · GLBP
 - [Auth Cracking](Auth-Cracking)
 - [BGP Inject (Kubernetes)](BGP-Inject)
 

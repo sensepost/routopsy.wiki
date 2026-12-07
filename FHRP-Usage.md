@@ -1,22 +1,23 @@
 # FHRP usage
 
-First-Hop Redundancy Protocol attacks cover **HSRP (v1 & v2)** and **VRRP**. The
-goal is a gateway takeover: become the active/master router so the victims send
-their traffic through you.
+First-Hop Redundancy Protocol attacks cover **HSRP (v1 & v2)**, **VRRP** and
+**GLBP**. The goal is a gateway takeover: become the active/master gateway so the
+victims send their traffic through you.
 
 All commands run as root from `routopsy-toolkit/`.
 
 ## Scan
 
-Identify vulnerable HSRP/VRRP speakers. Set `--interface`, `--scan`, a `--count`,
-and `--protocol` (`hsrp`, `vrrp`, or both):
+Identify vulnerable HSRP/VRRP/GLBP speakers. Set `--interface`, `--scan`, a
+`--count`, and `--protocol` (`hsrp`, `vrrp`, `glbp`, or any combination):
 
 ```bash
-sudo .venv/bin/python main.py --interface eth0 --protocol hsrp vrrp --scan
+sudo .venv/bin/python main.py --interface eth0 --protocol hsrp vrrp glbp --scan
 ```
 
-An unauthenticated advertisement (HSRP with no/weak auth, VRRP `authtype none`)
-is reported as vulnerable, along with the speaker's address and priority.
+An unauthenticated advertisement (HSRP with no/weak auth, VRRP `authtype none`,
+GLBP with no MD5) from the active gateway is reported as vulnerable, along with
+the speaker's address and priority.
 
 ## Attack
 
@@ -46,9 +47,30 @@ takes over the virtual IP:
 sudo .venv/bin/python main.py --interface eth0 --protocol vrrp --attack --target <vrid-vip>
 ```
 
+### GLBP
+
+GLBP (Cisco, UDP/3222, multicast `224.0.0.102`) differs from HSRP/VRRP: a group
+elects one **Active Virtual Gateway (AVG)** by priority, and the AVG owns the
+group's virtual IP that clients use as their gateway. Winning the AVG election
+means owning that gateway IP.
+
+Set `--interface`, `--attack`, `--target` (the current AVG's address), and
+`--protocol glbp`. Routopsy advertises itself as the Active gateway at the
+maximum priority (255), plumbs the virtual IP locally so it answers ARP for it,
+enables forwarding + SNAT, and points its own default route at the real gateway
+so the victim's traffic is transparently relayed:
+
+```bash
+sudo .venv/bin/python main.py --interface eth0 --protocol glbp --attack --target <avg-ip> --attack-count 100
+```
+
+> GLBP is Cisco-proprietary and scapy has no GLBP layer, so Routopsy parses and
+> crafts it on the wire by hand. The layout was validated against Wireshark/tshark's
+> GLBP dissector.
+
 Remember to `--clean` when finished.
 
 ---
 
-The [Playground](Playground) ships a vulnerable VRRP master/backup network to
-practise against.
+The [Playground](Playground) ships a vulnerable VRRP master/backup network and a
+simulated-GLBP lab to practise against.

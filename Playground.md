@@ -26,6 +26,17 @@ Requires [containerlab](https://containerlab.dev/install/) plus Docker and root.
 | `playground/containerlab/bgp/`   | BGP (two routers, iBGP) |
 | `playground/containerlab/auth-cracking/` | OSPF/RIP/IS-IS/BGP, **authenticated** — for [auth cracking](Auth-Cracking) |
 
+There are also containerlab **FHRP** labs. HSRP and GLBP have no open-source
+daemon, so their "victim router" is a small scapy speaker emitting active
+hellos — enough to exercise the scan and gateway takeover, but a crafted
+speaker, not a real routing device:
+
+| Lab | Protocol |
+|-----|----------|
+| `playground/containerlab/hsrp/` | HSRP (simulated active router) |
+| `playground/containerlab/vrrp/` | VRRP |
+| `playground/containerlab/glbp/` | GLBP (simulated AVG) |
+
 Each lab's `deploy.sh` creates the host bridge containerlab needs (and puts the
 host on the segment); `destroy.sh` tears it all down.
 

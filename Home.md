@@ -13,7 +13,7 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 
 1. **[Routopsy](Routopsy)** — requirements, install, and the flag reference.
 2. **[DRP usage](DRP-Usage)** — OSPF, RIP, EIGRP, IS-IS and BGP: scan, attack, inject, redirect, local.
-3. **[FHRP usage](FHRP-Usage)** — HSRP and VRRP gateway takeover.
+3. **[FHRP usage](FHRP-Usage)** — HSRP, VRRP and GLBP gateway takeover.
 4. **[Auth cracking](Auth-Cracking)** — recover keyed-MD5 / HMAC keys offline to attack *authenticated* speakers.
 5. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
 6. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
@@ -23,6 +23,6 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 | Class | Protocols |
 |-------|-----------|
 | DRP   | OSPFv2, RIPv2, EIGRP, IS-IS, BGP |
-| FHRP  | HSRP (v1 & v2), VRRP |
+| FHRP  | HSRP (v1 & v2), VRRP, GLBP |
 
 > Only run Routopsy against networks you are authorised to test.
