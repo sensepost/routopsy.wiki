@@ -60,7 +60,7 @@ sudo .venv/bin/python main.py --interface <iface> [options]
 | `--interface <iface>` | **Required.** Interface the attack is launched from. |
 | `--scan` | Sniff for vulnerable routing/FHRP traffic and report targets. |
 | `--attack` | Launch the attack against discovered targets (implies `--scan`). |
-| `--protocol {ospf,eigrp,rip,vrrp,hsrp,bgp,isis} [...]` | Restrict scan/attack to these protocols (default: all). |
+| `--protocol {ospf,eigrp,rip,vrrp,hsrp,bgp,isis,glbp} [...]` | Restrict scan/attack to these protocols (default: all). |
 | `--target <id>` | The device with a vulnerable config to attack (from the scan). |
 | `--inject <cidr> [...]` | Advertise/inject these networks (implies `--scan --attack`). |
 | `--redirect <cidr> [...]` | Redirect this victim traffic to the attacker (adds DNAT). |
@@ -75,6 +75,7 @@ sudo .venv/bin/python main.py --interface <iface> [options]
 | `--wordlist <file>` | Wordlist for `--crack`. Optional if only exporting with `--john`. |
 | `--pcap <file>` | Crack packets from this pcap instead of capturing live. |
 | `--john <file>` | Also write captured hashes as John the Ripper lines for GPU cracking. |
+| `--report <file>` | Write a self-contained HTML network-visibility report (accessible vs reachable vs post-attack networks). |
 
 **Always run `--clean` when you're done with an `--attack` / `--inject` /
 `--redirect` command** to restore the host.

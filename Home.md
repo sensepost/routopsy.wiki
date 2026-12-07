@@ -17,6 +17,7 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 4. **[Auth cracking](Auth-Cracking)** — recover keyed-MD5 / HMAC keys offline to attack *authenticated* speakers.
 5. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
 6. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
+7. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
 
 ## Supported protocols
 

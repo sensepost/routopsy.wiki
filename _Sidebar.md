@@ -16,6 +16,10 @@
 
 - [Playground](Playground)
 
+## Reference
+
+- [Resources](Resources)
+
 ---
 
 Only test networks you are authorised to.

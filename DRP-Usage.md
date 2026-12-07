@@ -45,6 +45,8 @@ Example detections:
 [+]Detected an unauthenticated BGP speaker 10.20.20.1 (AS 65000, router-id 10.20.20.1)
 ```
 
+![DRP scan](https://github.com/sensepost/routopsy/raw/master/docs/images/drp_scan.png)
+
 A generated template (e.g. `/tmp/config/10.10.10.1_ospfd.conf`) contains exactly
 what's needed to join the identified process — inspect or tweak it before
 attacking.

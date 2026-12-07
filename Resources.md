@@ -1,0 +1,46 @@
+# Resources
+
+Background on Routopsy, the protocol specifications behind each attack, and the
+tooling the labs are built on.
+
+## Routopsy background
+
+- [Routopsy – Hacking Routing with Routers](https://sensepost.com/blog/2020/routopsy-hacking-routing-with-routers/) — the SensePost blog post introducing Routopsy and the attack premise.
+- **Black Hat USA 2020 Arsenal** — Routopsy was presented at Black Hat USA 2020; the blog post above links the talk material.
+- [Source on GitHub](https://github.com/sensepost/routopsy).
+
+## Protocol specifications
+
+### Dynamic Routing Protocols (DRP)
+
+| Protocol | Specification |
+|----------|---------------|
+| OSPFv2 | [RFC 2328](https://datatracker.ietf.org/doc/html/rfc2328) (keyed-MD5 auth in Appendix D) |
+| RIPv2 | [RFC 2453](https://datatracker.ietf.org/doc/html/rfc2453); MD5 auth [RFC 2082](https://datatracker.ietf.org/doc/html/rfc2082) |
+| EIGRP | [RFC 7868](https://datatracker.ietf.org/doc/html/rfc7868) (informational; Cisco) |
+| IS-IS | [ISO/IEC 10589](https://www.iso.org/standard/30932.html) / [RFC 1195](https://datatracker.ietf.org/doc/html/rfc1195); HMAC-MD5 auth [RFC 5304](https://datatracker.ietf.org/doc/html/rfc5304) |
+| BGP | [RFC 4271](https://datatracker.ietf.org/doc/html/rfc4271); TCP-MD5 signature [RFC 2385](https://datatracker.ietf.org/doc/html/rfc2385) |
+
+### First-Hop Redundancy Protocols (FHRP)
+
+| Protocol | Specification |
+|----------|---------------|
+| HSRP | [RFC 2281](https://datatracker.ietf.org/doc/html/rfc2281) (Cisco) |
+| VRRP | [RFC 5798](https://datatracker.ietf.org/doc/html/rfc5798) |
+| GLBP | Cisco-proprietary — no RFC. See Cisco's [First Hop Redundancy Protocols Configuration Guide](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipapp_fhrp/configuration/15-mt/fhp-15-mt-book.html). Wire format reverse-engineered from [Wireshark's GLBP dissector](https://www.wireshark.org/docs/dfref/g/glbp.html). |
+
+## Tooling
+
+- [containerlab](https://containerlab.dev/) — the lab framework the practice networks use.
+- [FRRouting (FRR)](https://frrouting.org/) — the routing stack Routopsy weaponises and the labs' routers run.
+- [scapy](https://scapy.net/) — packet crafting/parsing library Routopsy builds on.
+- [John the Ripper (jumbo)](https://www.openwall.com/john/) — offline cracking of the exported `net-md5` / `tcp-md5` / `hsrp` / `eigrp` hashes.
+- [hashcat](https://hashcat.net/hashcat/) — GPU cracking alternative for the same exported hashes.
+
+## See also
+
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Playground](Playground)
+
+---
+
+Only test networks you are authorised to.
