@@ -17,9 +17,10 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 4. **[FHRP usage](FHRP-Usage)** — HSRP, VRRP and GLBP gateway takeover.
 5. **[Auth cracking](Auth-Cracking)** — recover keyed-MD5 / HMAC keys offline to attack *authenticated* speakers.
 6. **[Kubernetes BGP](Kubernetes-BGP)** — fingerprint and hijack CNI (Calico/MetalLB/Cilium) BGP.
-7. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
-8. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
-9. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
+7. **[VXLAN overlay](VXLAN-Overlay)** — scan VNIs, poison a VTEP's FDB, and hijack routing across a flood-and-learn overlay.
+8. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
+9. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
+10. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
 
 ## Supported protocols
 
@@ -27,5 +28,6 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 |-------|-----------|
 | DRP   | OSPFv2, RIPv2, EIGRP, IS-IS, BGP |
 | FHRP  | HSRP (v1 & v2), VRRP, GLBP |
+| Overlay | VXLAN (flood-and-learn: VNI scan, FDB poison, route hijack) |
 
 > Only run Routopsy against networks you are authorised to test.

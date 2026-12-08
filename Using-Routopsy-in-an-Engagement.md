@@ -73,6 +73,7 @@ Pick the technique that matches the finding (all commands take `--target`):
 | Intercept ingress to a host on your own subnet | `--inject-local`/`--redirect-local` | works even where ARP spoofing is mitigated (DAI/port security) — see [the local variants](DRP-Usage#local) |
 | Unauth FHRP (HSRP/VRRP/GLBP) | `--protocol <proto> --attack` | win the election and **become the default gateway** — on-path for everything leaving the subnet ([FHRP usage](FHRP-Usage)) |
 | Kubernetes/CNI BGP | `--hijack <pod CIDR \| LB pool \| VIP>` | steal cluster/service traffic with a more-specific ([Kubernetes BGP](Kubernetes-BGP)) |
+| Flood-and-learn VXLAN overlay | `--vxlan-scan` → `--vxlan-inject` → `--vxlan-connect` | get onto a tenant VNI (no outer-src check), poison the VTEP FDB, then peer OSPF/BGP across the overlay and inject ([VXLAN overlay](VXLAN-Overlay)) |
 
 ### Crack — turn an authenticated speaker into an attackable one
 

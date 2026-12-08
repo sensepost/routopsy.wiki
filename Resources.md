@@ -42,6 +42,17 @@ tooling the labs are built on.
 See **[Cloud-native / Kubernetes BGP](Kubernetes-BGP)** for how Routopsy
 fingerprints and hijacks these sessions.
 
+### VXLAN overlays
+
+| Topic | Reference |
+|-------|-----------|
+| VXLAN | [RFC 7348](https://datatracker.ietf.org/doc/html/rfc7348) — the encapsulation (UDP/4789, 24-bit VNI) and the flood-and-learn data plane the attack abuses |
+| EVPN control plane | [RFC 7432](https://datatracker.ietf.org/doc/html/rfc7432) — BGP-signalled MAC/IP learning, the hardening direction vs flood-and-learn |
+| Prior research | Shu-Hao Tung, *From Spoofing to Tunnelling* (Black Hat USA 2025 / DEF CON 33 / HITCON 2025) — VXLAN data-plane hijack via FDB poisoning (no outer-src check), and [CVE-2025-6443](https://nvd.nist.gov/vuln/detail/CVE-2025-6443) |
+
+See **[VXLAN overlay hijacking](VXLAN-Overlay)** for the scan → inject → route
+chain Routopsy builds on top of this.
+
 ## Tooling
 
 - [containerlab](https://containerlab.dev/) — the lab framework the practice networks use.
@@ -52,7 +63,7 @@ fingerprints and hijacks these sessions.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [Playground](Playground)
 
 ---
 
