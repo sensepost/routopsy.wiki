@@ -20,7 +20,7 @@ needed to install it.
 
 ```bash
 sudo apt update
-sudo apt install -y python3 python3-pip python3-venv gcc python3-dev iptables docker.io docker-cli
+sudo apt install -y gcc python3-dev iptables docker.io docker-cli
 ```
 
 > On Debian 13 (trixie) the `docker.io` package ships only the daemon — install
@@ -28,27 +28,28 @@ sudo apt install -y python3 python3-pip python3-venv gcc python3-dev iptables do
 
 ## Install
 
-Use a virtual environment so Routopsy's dependencies don't clash with system
-packages:
+Routopsy is packaged with a `pyproject.toml` and a pinned `uv.lock`, so
+[uv](https://docs.astral.sh/uv/) sets up a reproducible environment in one step —
+no manual venv. [Install uv](https://docs.astral.sh/uv/getting-started/installation/),
+then:
 
 ```bash
 git clone https://github.com/sensepost/routopsy
 cd routopsy/routopsy-toolkit
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 ```
 
-Dependencies are pinned in `requirements.txt` to versions verified on current
-Python (netifaces 0.11.0, scapy 2.8.0, netaddr 1.3.0, docker 7.2.0,
-pyroute2 0.9.7, colorama 0.4.6).
+This creates `.venv` with the exact locked dependencies and installs a `routopsy`
+console command. Dependencies are pinned in `pyproject.toml` / `uv.lock` (netifaces
+0.11.0, scapy 2.8.0, netaddr 1.3.0, docker 7.2.0, pyroute2 0.9.7, colorama 0.4.6).
+Prefer pip? `pip install .` works too.
 
 ## Running
 
 Run as root (raw sockets, route and iptables changes require it):
 
 ```bash
-sudo .venv/bin/python main.py --interface <iface> [options]
+sudo -E uv run routopsy --interface <iface> [options]
 ```
 
 `--help` prints the full usage and the ASCII banner.

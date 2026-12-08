@@ -51,9 +51,9 @@ The single most common reason "it doesn't see anything" is the network bridge:
 ### Scan — find the weak speakers
 
 ```bash
-sudo .venv/bin/python main.py --interface eth0 --protocol all --scan
+sudo -E uv run routopsy --interface eth0 --protocol all --scan
 # BGP is quiet unicast; give detection time to catch an OPEN:
-sudo .venv/bin/python main.py --interface eth0 --protocol bgp --scan --scan-timeout 20
+sudo -E uv run routopsy --interface eth0 --protocol bgp --scan --scan-timeout 20
 ```
 
 The scan fingerprints every speaker and marks which are **unauthenticated**
@@ -81,7 +81,7 @@ If a speaker uses MD5/HMAC auth, capture and export it for offline cracking,
 then (on success) come back to the impact step:
 
 ```bash
-sudo .venv/bin/python main.py --interface eth0 --protocol ospf --crack --john hashes.txt
+sudo -E uv run routopsy --interface eth0 --protocol ospf --crack --john hashes.txt
 john hashes.txt            # or hashcat with the matching mode
 ```
 
@@ -91,7 +91,7 @@ See [Auth cracking](Auth-Cracking) for the supported protocols and hash formats.
 
 ```bash
 # DRP inject/redirect: remove the injected routes and iptables rules
-sudo .venv/bin/python main.py ... --clean
+sudo -E uv run routopsy ... --clean
 ```
 
 FHRP takeovers restore the host's default route, IP-forwarding and SNAT rule on

