@@ -58,6 +58,36 @@ See each lab's `WALKTHROUGH.md` for the full scan → inject → verify flow. Th
 `bgp/` lab also documents the scan-timing recipe (use `--scan-timeout` and bounce
 a non-target peer so a fresh OPEN crosses during the sniff).
 
+## Layer-2 switching labs
+
+Labs for the [Layer-2 switching attacks](Layer-2-Switching) (LLDP recon, STP root
+takeover, ARP MITM). Unlike the DRP/FHRP labs, the attacker here is a **node
+inside the lab** running the routopsy image — you `docker exec` routopsy into it
+rather than attacking from the host — because LLDP/STP are link-local and must be
+exercised on an internal link. Build the image first:
+`docker build -t routopsy -f routopsy-toolkit/Dockerfile routopsy-toolkit`.
+
+| Lab | Protocol |
+|-----|----------|
+| `playground/containerlab/lldp/` | LLDP (802.1AB) — a switch advertising LLDP + an attacker on the link, decoded with `--lldp-scan` |
+| `playground/containerlab/stp/`  | STP/RSTP — two Linux-bridge switches + an attacker foothold; `--stp-takeover` steals the root |
+| `playground/containerlab/arp/`  | ARP MITM — victim, gateway, a server behind it + an attacker; `--arp-mitm` poisons the path and reports the intercepted peers |
+
+```bash
+cd playground/containerlab/arp
+./deploy.sh        # prints the exact attack commands for this lab
+
+# ARP MITM + visibility report, from the attacker node:
+sudo docker exec clab-routopsyarp-attacker \
+  routopsy --arp-mitm --arp-victim 192.168.60.10 --arp-gateway 192.168.60.1 \
+           --interface eth1 --scan-timeout 20 --report /tmp/arp-report.html
+
+./destroy.sh
+```
+
+See each lab's `WALKTHROUGH.md` for the full flow and how to verify it (the ARP
+cache flip, the STP root `root_id` change, the decoded LLDP neighbour).
+
 ## Kubernetes — BGP (MetalLB)
 
 `playground/kubernetes/metallb-bgp/` stands up a real **k3s** cluster that speaks

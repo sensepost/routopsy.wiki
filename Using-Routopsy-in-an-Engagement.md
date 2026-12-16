@@ -74,6 +74,9 @@ Pick the technique that matches the finding (all commands take `--target`):
 | Unauth FHRP (HSRP/VRRP/GLBP) | `--protocol <proto> --attack` | win the election and **become the default gateway** — on-path for everything leaving the subnet ([FHRP usage](FHRP-Usage)) |
 | Kubernetes/CNI BGP | `--hijack <pod CIDR \| LB pool \| VIP>` | steal cluster/service traffic with a more-specific ([Kubernetes BGP](Kubernetes-BGP)) |
 | Flood-and-learn VXLAN overlay | `--vxlan-scan` → `--vxlan-inject` → `--vxlan-connect` | get onto a tenant VNI (no outer-src check), poison the VTEP FDB, then peer OSPF/BGP across the overlay and inject ([VXLAN overlay](VXLAN-Overlay)) |
+| Map the switch first (recon) | `--lldp-scan` | passively read the attached switch's identity, management IP and VLANs — no frame sent ([Layer-2 switching](Layer-2-Switching)) |
+| Unauth STP segment | `--stp-takeover` | emit a superior BPDU to **become the root bridge** and bend L2 paths toward you (disruptive) ([Layer-2 switching](Layer-2-Switching)) |
+| On-path without routing | `--arp-mitm` | ARP-poison a victim↔gateway path to intercept, with the peers written into the visibility `--report` ([Layer-2 switching](Layer-2-Switching)) |
 
 ### Crack — turn an authenticated speaker into an attackable one
 

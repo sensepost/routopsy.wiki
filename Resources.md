@@ -53,6 +53,18 @@ fingerprints and hijacks these sessions.
 See **[VXLAN overlay hijacking](VXLAN-Overlay)** for the scan → inject → route
 chain Routopsy builds on top of this.
 
+### Layer-2 switching
+
+| Protocol | Specification |
+|----------|---------------|
+| LLDP | [IEEE 802.1AB](https://standards.ieee.org/standard/802_1AB-2016.html) — Link Layer Discovery Protocol (TLV format, EtherType `0x88cc`, group MAC `01:80:c2:00:00:0e`) |
+| STP / RSTP | [IEEE 802.1D](https://standards.ieee.org/standard/802_1D-2004.html) (STP) / [802.1w](https://standards.ieee.org/standard/802_1w-2001.html) (RSTP) — Bridge ID root election; BPDUs to `01:80:c2:00:00:00` |
+| ARP | [RFC 826](https://datatracker.ietf.org/doc/html/rfc826) — Address Resolution Protocol; the unauthenticated cache update the MITM abuses |
+| Hardening | BPDU guard / root guard (STP); [Dynamic ARP Inspection](https://datatracker.ietf.org/doc/html/rfc3756) + DHCP snooping (ARP); edge-port LLDP disable |
+
+See **[Layer-2 switching attacks](Layer-2-Switching)** for LLDP recon, STP root
+takeover and ARP MITM.
+
 ## Tooling
 
 - [containerlab](https://containerlab.dev/) — the lab framework the practice networks use.
@@ -63,7 +75,7 @@ chain Routopsy builds on top of this.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
 
 ---
 

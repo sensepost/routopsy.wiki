@@ -17,6 +17,8 @@
   - compromised-node session hijack
 - [VXLAN Overlay](VXLAN-Overlay)
   - VNI scan · FDB poison · route hijack
+- [Layer-2 Switching](Layer-2-Switching)
+  - LLDP recon · STP takeover · ARP MITM
 
 ## Practice
 
