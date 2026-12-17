@@ -14,7 +14,7 @@
 - [Kubernetes BGP](Kubernetes-BGP)
   - recon · more-specific hijack
 - [BGP Inject](BGP-Inject)
-  - compromised-node session hijack
+  - historical PoC (superseded)
 - [VXLAN Overlay](VXLAN-Overlay)
   - VNI scan · FDB poison · route hijack
 - [GRE Tunnelling](GRE-Tunnelling)

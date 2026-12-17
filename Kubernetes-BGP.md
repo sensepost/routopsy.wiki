@@ -18,15 +18,17 @@ sit on a segment an attacker can often reach. That makes a cluster's routing as
 hijackable as any weak enterprise iBGP fabric — with a bigger blast radius,
 because you are stealing **pod traffic and service VIPs**, not just a subnet.
 
-Routopsy approaches this from two directions:
+The realistic, general attack is an **on-link rogue peer**: bring up your own
+BGP speaker on the node's BGP segment and inject. You need reachability to that
+segment and a peer that will talk to you (a permissive listen-range or an
+explicit neighbour) — that's the main toolkit's `--protocol bgp`, covered here.
 
-| Scenario | You need | Tool |
-|---|---|---|
-| **On-link rogue peer** — bring up your own BGP speaker on the node segment and inject. | Reachability to the node's BGP segment + a peer that will talk to you (listen-range or explicit neighbour). | main toolkit `--protocol bgp` (this page) |
-| **Compromised node** — hijack the BGP session the node's speaker *already* has. | Code execution on a CNI node. | [`bgp_inject`](BGP-Inject) (separate C tool) |
-
-This page covers the on-link path. For the code-execution path see
-**[BGP Inject](BGP-Inject)**.
+> **What about a compromised node?** If you already have code-exec on a CNI node
+> you don't need a special trick — you reconfigure BIRD/Calico directly, or stand
+> up your own speaker *from the node* (it's already on the BGP segment) and use
+> `--hijack` below. The old [`bgp_inject`](BGP-Inject) C tool, which `ptrace`d
+> BIRD to reuse its live BGP socket, is a **historical proof-of-concept** kept
+> for reference only — see that page for why it's superseded.
 
 ---
 

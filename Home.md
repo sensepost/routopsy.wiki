@@ -21,7 +21,7 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 8. **[GRE tunnelling](GRE-Tunnelling)** — inject into the network behind a GRE endpoint that decapsulates unvalidated GRE (CVE-2024-7595), then peer BGP over the decap.
 9. **[Layer-2 switching](Layer-2-Switching)** — LLDP recon, STP root-bridge takeover, ARP MITM and 802.1Q VLAN hopping on the switched segment.
 10. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
-11. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
+11. **[BGP Inject](BGP-Inject)** — historical proof-of-concept C tool (superseded by the main BGP hijack; kept for reference).
 12. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
 
 ## Supported protocols
