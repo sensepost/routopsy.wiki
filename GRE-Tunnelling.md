@@ -126,6 +126,23 @@ interface-bound multicast adjacency does **not** form across that asymmetric pat
 Routopsy pins the tunnel route's preferred source to your underlay IP so the
 internal speaker's replies return to an address the endpoint can route back to.
 
+## Threat model — where `--gre-connect` lives and who should worry
+
+Scan and inject are reconnaissance and a one-shot foothold; `--gre-connect` is the
+step that turns the decap into a **routing adjacency** behind the endpoint, so it
+carries the real risk. For a defender, this is the block to reason about — where it
+applies in your environment, how to tell if you're exposed, and what actually breaks
+the chain.
+
+| | |
+|---|---|
+| **Preconditions** | Three things, and the low bar is the point: (1) **IP reachability** to the endpoint's underlay address with GRE (proto 47) permitted — no credentials, no handshake; (2) a **reachable internal routing speaker** behind the endpoint to peer with; (3) the ability to **create a tunnel netdev** on the attacker side (host root, or a container with `NET_RAW`). You do **not** need to be the legitimate tunnel peer, know a GRE key, or tear down an existing tunnel. |
+| **Trust boundary crossed** | The endpoint is the boundary between an untrusted underlay and a trusted interior. Unauthenticated GRE shows up on DC-to-DC and branch interconnects, SD-WAN underlays, cloud ingress/transit, legacy VPN concentrators, and lab/management overlays that were "temporary." The common shape: a device that terminates GRE **and** also speaks an IGP/BGP on its inside. |
+| **Blast radius** | Whatever the internal speaker accepts. A single injected more-specific pulls internal traffic across the endpoint to the attacker (interception / MITM), or grants reachability into segments the ACLs never expected the outside to route to. It is a routing adjacency, so the radius is the **reachability of the routing domain behind the endpoint**, not one host. *Caveat:* the return path is asymmetric (the endpoint has no tunnel back), so replies come back un-encapsulated to the attacker's underlay IP — **TCP-based BGP tolerates this; interface-bound OSPF will not form adjacency across it.** In practice this is a BGP attack, not an OSPF one. |
+| **Am I exposed?** | Check the GRE-terminating devices: (1) Does the interface accept proto 47 from **any** source, or only the configured peer? A keyless / catch-all `gre0` config is the red flag. (2) Is the tunnel **unauthenticated** — no IPsec underneath? (3) Is there an IGP/BGP process reachable on its **inside** with no neighbor authentication (TCP-MD5/TCP-AO off, permissive area/`ebgp` config)? (4) On a Linux endpoint, is `rp_filter` loose or off? A "yes" on (1)+(3) is the exploitable pair. |
+| **Test it safely** | Reproduce the whole chain in containers — see [Practice](#practice) below (`playground/containerlab/gre/`). No kernel-VXLAN-style hazards here; GRE via iproute2 is safe to run on the lab VMs. |
+| **Fix it** | See [Hardening](#hardening) below, ordered cheapest-first. The two that break the chain outright: **bind the tunnel to its peer and drop the `gre0` catch-all** (stops the decap), and **authenticate every internal routing adjacency** (stops the peering even if the decap still succeeds). |
+
 ## Practice
 
 The **[GRE tunnel-injection lab](Playground#containerlab-labs-drp)**
