@@ -18,10 +18,11 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 5. **[Auth cracking](Auth-Cracking)** — recover keyed-MD5 / HMAC keys offline to attack *authenticated* speakers.
 6. **[Kubernetes BGP](Kubernetes-BGP)** — fingerprint and hijack CNI (Calico/MetalLB/Cilium) BGP.
 7. **[VXLAN overlay](VXLAN-Overlay)** — scan VNIs, poison a VTEP's FDB, and hijack routing across a flood-and-learn overlay.
-8. **[Layer-2 switching](Layer-2-Switching)** — LLDP recon, STP root-bridge takeover, ARP MITM and 802.1Q VLAN hopping on the switched segment.
-9. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
-10. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
-11. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
+8. **[GRE tunnelling](GRE-Tunnelling)** — inject into the network behind a GRE endpoint that decapsulates unvalidated GRE (CVE-2024-7595), then peer BGP over the decap.
+9. **[Layer-2 switching](Layer-2-Switching)** — LLDP recon, STP root-bridge takeover, ARP MITM and 802.1Q VLAN hopping on the switched segment.
+10. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
+11. **[BGP Inject](BGP-Inject)** — the separate C tool for injecting routes on Kubernetes/Calico nodes.
+12. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
 
 ## Supported protocols
 
@@ -29,7 +30,7 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 |-------|-----------|
 | DRP   | OSPFv2, RIPv2, EIGRP, IS-IS, BGP |
 | FHRP  | HSRP (v1 & v2), VRRP, GLBP |
-| Overlay | VXLAN (flood-and-learn: VNI scan, FDB poison, route hijack) |
+| Overlay | VXLAN (flood-and-learn: VNI scan, FDB poison, route hijack); GRE tunnel injection (RFC 2784, CVE-2024-7595) |
 | L2 / switching | LLDP (802.1AB) recon, STP/RSTP (802.1D/802.1w) root takeover, ARP (RFC 826) MITM, 802.1Q VLAN double-tag hopping |
 
 > Only run Routopsy against networks you are authorised to test.

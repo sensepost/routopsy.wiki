@@ -24,6 +24,7 @@ Requires [containerlab](https://containerlab.dev/install/) plus Docker and root.
 | `playground/containerlab/isis/`  | IS-IS |
 | `playground/containerlab/bgp/`   | BGP (two routers, iBGP) |
 | `playground/containerlab/vxlan/` | VXLAN overlay (two VTEPs, VNI 5000, **OSPF over the overlay**) — for [VXLAN overlay hijacking](VXLAN-Overlay) |
+| `playground/containerlab/gre/`   | GRE tunnel between two sites (**OSPF over the tunnel**, a vulnerable decap endpoint, an off-path attacker) — for [GRE tunnel injection](GRE-Tunnelling) |
 | `playground/containerlab/auth-cracking/` | OSPF/RIP/IS-IS/BGP, **authenticated** — for [auth cracking](Auth-Cracking) |
 
 There are also containerlab **FHRP** labs. HSRP and GLBP have no open-source

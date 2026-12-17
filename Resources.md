@@ -53,6 +53,17 @@ fingerprints and hijacks these sessions.
 See **[VXLAN overlay hijacking](VXLAN-Overlay)** for the scan → inject → route
 chain Routopsy builds on top of this.
 
+### GRE tunnelling
+
+| Topic | Reference |
+|-------|-----------|
+| GRE | [RFC 2784](https://datatracker.ietf.org/doc/html/rfc2784) — the encapsulation (IP proto 47); [RFC 2890](https://datatracker.ietf.org/doc/html/rfc2890) — the optional key/sequence (a cleartext selector, not auth) |
+| Vulnerability | [CVE-2024-7595](https://nvd.nist.gov/vuln/detail/CVE-2024-7595) / CERT/CC **VU#199397** — GRE endpoints decapsulate unvalidated GRE from any source (CWE-290). Siblings: IP-in-IP [CVE-2020-10136](https://nvd.nist.gov/vuln/detail/CVE-2020-10136), 6in4/SIT [CVE-2025-23018](https://nvd.nist.gov/vuln/detail/CVE-2025-23018) |
+| Prior research | Mathy Vanhoef & Angelos Beitis (VU#199397 reporters); Shu-Hao Tung, *From Spoofing to Tunnelling* (Black Hat USA 2025 / DEF CON 33 / HITCON 2025) — the GRE companion to the VXLAN work above |
+
+See **[GRE tunnel injection](GRE-Tunnelling)** for the scan → inject → connect
+chain Routopsy builds on top of this.
+
 ### Layer-2 switching
 
 | Protocol | Specification |
@@ -76,7 +87,7 @@ takeover and ARP MITM.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
 
 ---
 

@@ -1,0 +1,159 @@
+# GRE tunnel injection
+
+GRE ([RFC 2784](https://datatracker.ietf.org/doc/html/rfc2784)) wraps an arbitrary
+inner packet in a thin GRE header inside an outer IP packet (**IP protocol 47**). A
+tunnel endpoint that receives a GRE packet decapsulates the inner packet and routes
+it onward. The weakness — **[CVE-2024-7595](https://nvd.nist.gov/vuln/detail/CVE-2024-7595)**
+/ CERT/CC **VU#199397** — is that many endpoints decapsulate **any** GRE packet
+addressed to them **without checking that the outer source IP is their configured
+tunnel peer** (CWE-290, authentication bypass by spoofing). So a host with mere IP
+reachability to such an endpoint can:
+
+- **inject an arbitrary inner packet into the network behind the endpoint**, as if
+  it originated inside, and
+- **reach an internal routing plane** that is otherwise unreachable from outside.
+
+GRE's optional **key** ([RFC 2890](https://datatracker.ietf.org/doc/html/rfc2890))
+is a 32-bit cleartext selector, **not** authentication — no key by default, and
+where present it is spoofable. GRE is everywhere: site-to-site links, SD-WAN
+underlays, cloud ingress (Cloudflare/AWS).
+
+> **Background.** This is the GRE companion to the [VXLAN work](VXLAN-Overlay) from
+> the same Shu-Hao Tung talk, *From Spoofing to Tunnelling* (Black Hat USA 2025 /
+> DEF CON 33 / HITCON 2025). The flaw was reported by Mathy Vanhoef & Angelos
+> Beitis (VU#199397); the same family covers IP-in-IP
+> ([CVE-2020-10136](https://nvd.nist.gov/vuln/detail/CVE-2020-10136)) and
+> 6in4/SIT ([CVE-2025-23018](https://nvd.nist.gov/vuln/detail/CVE-2025-23018)).
+> Tung leaves "now join the routing protocol on the far side" as manual work —
+> that part is Routopsy's existing engine. See [Resources](Resources).
+
+## The attack chain
+
+| Step | Mode | What it does |
+|---|---|---|
+| **1. Scan** | `--gre-scan` | Prove the endpoint decapsulates unvalidated GRE and routes the inner packet inward. |
+| **2. Inject** | `--gre-inject` | Inject an inner packet into the far network — a live foothold, or a spoofed trusted internal source (one-way). |
+| **3. Connect** | `--gre-connect` | Create a kernel GRE netdev to the endpoint so the normal `--scan`/`--attack` engine peers BGP over the decap and injects a route. |
+
+All three are **self-contained** modes — they need only `--interface` (the
+underlay device) and root, and don't touch the DRP `--scan`/`--attack` engine
+until step 3 hands off to it.
+
+---
+
+## 1. Scan — does the endpoint decapsulate unvalidated GRE?
+
+Routopsy wraps an ICMP echo in GRE, with the **inner source set to its own
+(reachable) address** and the inner destination a host (or the endpoint's own
+internal IP) behind the endpoint. If the endpoint decapsulates and routes, the
+echo reply comes back to us **un-encapsulated** — the signature of
+decapsulate-and-route:
+
+```bash
+sudo -E uv run routopsy --interface eth0 \
+     --gre-scan 198.51.100.2 --gre-overlay 10.20.20.0/24
+```
+```
+[+]198.51.100.2 decapsulates unvalidated GRE (CVE-2024-7595):
+    inner target 10.20.20.1 -> 10.20.20.1 answered (no key)
+    => you can inject inner packets into the network behind 198.51.100.2.
+```
+
+- `--gre-overlay` is the subnet you expect behind the endpoint; Routopsy probes
+  its likely hosts (`.1`/`.254`). With zero knowledge, omit it and Routopsy probes
+  the endpoint IP itself, or point `--gre-inner-target` at one internal IP.
+- `--gre-key` tries a keyed endpoint (comma-separated 32-bit ints; no-key first,
+  then each key). It is **not** a 32-bit brute-forcer.
+
+## 2. Inject — put a packet into the far network
+
+Once the decap is confirmed, `--gre-inject` delivers an inner packet behind the
+endpoint. The inner source is yours to set:
+
+```bash
+# Live foothold: your own source round-trips; --gre-listen confirms it.
+sudo -E uv run routopsy --interface eth0 --gre-inject 198.51.100.2 \
+     --gre-inner-target 10.20.20.11 --gre-listen 3
+
+# Spoof a trusted internal source onto the far segment (one-way).
+sudo -E uv run routopsy --interface eth0 --gre-inject 198.51.100.2 \
+     --gre-inner-target 10.20.20.11 --gre-spoof-src 10.0.0.9
+```
+
+- With **your own address** as the inner source the probe round-trips —
+  `--gre-listen <secs>` captures the reply and confirms a live foothold.
+- **`--gre-spoof-src <ip>`** forges a trusted internal source: the packet appears
+  inside the far network to originate from a host it trusts. This is **one-way**
+  (replies route to the forged address, not to you), so capture inside the target
+  to confirm delivery.
+
+## 3. Connect — peer a routing protocol over the decap
+
+The injection above is scapy firing one-off packets. To **hijack routing**,
+`--gre-connect` gives the OS a *real* kernel GRE tunnel to the endpoint and routes
+the internal target through it, so Routopsy's weaponised FRR engine peers over the
+decap with **no engine changes** (the engine runs `--net=host`, so the kernel GRE
+netdev is just another interface to it):
+
+```bash
+# Kernel GRE tunnel to the endpoint, routing its internal BGP peer through it.
+sudo -E uv run routopsy --interface eth0 --gre-connect 198.51.100.2 \
+     --gre-route 10.20.20.1/32
+```
+```
+[+]ropgre0 is up routing 10.20.20.1/32
+```
+
+Then peer BGP with the internal speaker — reachable **only** through the decap —
+and inject a route exactly like any other target:
+
+```bash
+sudo -E uv run routopsy --scan --attack --protocol bgp \
+     --interface eth0 --target 10.20.20.1 --asn 65066 --inject 10.66.66.0/24
+
+# tear the kernel GRE tunnel back down when finished:
+sudo -E uv run routopsy --gre-connect 198.51.100.2 --gre-disconnect
+```
+
+### The caveat worth knowing — use BGP, not OSPF
+
+The endpoint has **no GRE tunnel back to you**, so a reachable internal speaker's
+replies return to your underlay address **un-encapsulated** (off the tunnel
+netdev). **TCP-based BGP tolerates this** — a session matches on the 4-tuple, not
+the interface the reply lands on — so BGP is the reliable follow-through. OSPF's
+interface-bound multicast adjacency does **not** form across that asymmetric path.
+(Same "use BGP" outcome as [VXLAN](VXLAN-Overlay) step 3, for a different reason.)
+Routopsy pins the tunnel route's preferred source to your underlay IP so the
+internal speaker's replies return to an address the endpoint can route back to.
+
+## Practice
+
+The **[GRE tunnel-injection lab](Playground#containerlab-labs-drp)**
+(`playground/containerlab/gre/`) stands up two FRR sites joined by a GRE tunnel
+with OSPF riding it, a host behind each, and an attacker on the underlay that is
+**not** the tunnel peer. `r2` is the vulnerable endpoint (the catch-all `gre0`
+fallback up, forwarding on) and also speaks BGP on its internal side — the plane
+the attacker reaches only via the decap. The `WALKTHROUGH.md` runs the whole
+chain: scan, a spoofed-source injection hostB receives, and a BGP session over
+`--gre-connect` whose injected prefix `r2` installs.
+
+## Hardening
+
+- **Bind GRE tunnels to a specific peer and drop GRE from any other source.**
+  Per-tunnel source checks (and disabling the catch-all `gre0`/`gretap0` fallback
+  on Linux) defeat the whole attack — a strict point-to-point tunnel bound to a
+  `remote` peer rejects a third-party source.
+- **Filter IP protocol 47 at the perimeter** to only the known tunnel peers.
+- **Prefer authenticated/encrypted tunnels** (IPsec-protected GRE) over bare GRE.
+  A GRE key is a selector, not authentication.
+- **Enable reverse-path filtering** so spoofed inner sources are dropped.
+- **Protect the internal routing plane.** If the decap lands an attacker next to
+  an internal BGP/OSPF speaker, that session is only as safe as its
+  authentication — use protocol auth (see [Auth Cracking](Auth-Cracking)); an
+  injected more-specific wins longest-prefix-match just like on bare metal.
+
+---
+
+> Only probe and inject into GRE endpoints you are authorised to test. Injection
+> and route hijacking reach past a perimeter and can intercept or blackhole live
+> traffic. See [Resources](Resources) for the GRE background and prior research.
