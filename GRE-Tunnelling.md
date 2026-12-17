@@ -65,6 +65,22 @@ sudo -E uv run routopsy --interface eth0 \
 - `--gre-key` tries a keyed endpoint (comma-separated 32-bit ints; no-key first,
   then each key). It is **not** a 32-bit brute-forcer.
 
+### Threat model
+
+`--gre-scan` is reconnaissance — it sends one GRE-wrapped echo whose inner source is
+your own address and watches for the un-encapsulated reply. It changes no state; its
+value to a **defender** is that it *is* the exposure check — point it at your own
+endpoint to see exactly what an outsider sees.
+
+| | |
+|---|---|
+| **Preconditions** | **IP reachability** to the endpoint's underlay address with GRE (proto 47) permitted, and the ability to send crafted GRE (host root or `NET_RAW`). Nothing else — no internal speaker, no key, no existing tunnel. |
+| **Trust boundary crossed** | Probes whether the endpoint enforces *any* source validation on the underlay→interior boundary. A reply means the boundary is permeable to unsolicited GRE. |
+| **Blast radius** | Recon only — no routes changed, no packets delivered to third parties. The exposure is informational: it confirms decapsulate-and-route and reveals that internal hosts answer. It is the enabler for inject and connect, not an impact in itself. |
+| **Am I exposed?** | Does the endpoint answer GRE sourced from a non-peer? Is it keyless, or running the catch-all `gre0`/`gretap0` fallback? A reply to this probe from anything other than your configured peer **is** the finding. |
+| **Test it safely** | [Practice](#practice) below stands up a vulnerable endpoint you can scan. |
+| **Fix it** | [Hardening](#hardening) below — binding the tunnel to its peer and dropping the `gre0` catch-all makes this scan come back empty. |
+
 ## 2. Inject — put a packet into the far network
 
 Once the decap is confirmed, `--gre-inject` delivers an inner packet behind the
@@ -86,6 +102,22 @@ sudo -E uv run routopsy --interface eth0 --gre-inject 198.51.100.2 \
   inside the far network to originate from a host it trusts. This is **one-way**
   (replies route to the forged address, not to you), so capture inside the target
   to confirm delivery.
+
+### Threat model
+
+`--gre-inject` turns a confirmed decap into **packet delivery** behind the endpoint —
+either a round-tripping foothold probe (your own inner source) or a one-way packet
+forged from a **trusted internal source** (`--gre-spoof-src`). No routing adjacency
+yet (that is connect), but it reaches internal hosts directly.
+
+| | |
+|---|---|
+| **Preconditions** | Reachability + proto 47 + send capability (as for scan), plus a target inner address behind the endpoint. The spoofed-source variant needs **no return path** — it never expects a reply. |
+| **Trust boundary crossed** | Places a packet into the interior that appears to originate inside — optionally from a host the interior trusts. Crosses the decap boundary *and*, with `--gre-spoof-src`, any source-IP trust the internal hosts extend to one another. |
+| **Blast radius** | Any host the endpoint can route to internally. A foothold probe confirms reachability; the spoofed-source variant can reach internal services and **bypass ACLs or application trust keyed on an internal source IP** (one-way — no replies return to you). Single packets or streams, not a persistent routing change. |
+| **Am I exposed?** | The endpoint checks from scan, **plus**: do internal services or ACLs trust by source IP, so a forged internal source is accepted? Is `rp_filter` loose on the endpoint and on the internal hosts? |
+| **Test it safely** | [Practice](#practice) below — the lab's spoofed-source injection is received by a host inside the far segment. |
+| **Fix it** | [Hardening](#hardening) below, plus reverse-path filtering and not trusting by internal source IP, so even a decapsulated packet with a forged source is dropped. |
 
 ## 3. Connect — peer a routing protocol over the decap
 
@@ -126,7 +158,7 @@ interface-bound multicast adjacency does **not** form across that asymmetric pat
 Routopsy pins the tunnel route's preferred source to your underlay IP so the
 internal speaker's replies return to an address the endpoint can route back to.
 
-## Threat model — where `--gre-connect` lives and who should worry
+### Threat model
 
 Scan and inject are reconnaissance and a one-shot foothold; `--gre-connect` is the
 step that turns the decap into a **routing adjacency** behind the endpoint, so it
