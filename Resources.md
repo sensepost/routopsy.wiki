@@ -64,6 +64,17 @@ chain Routopsy builds on top of this.
 See **[GRE tunnel injection](GRE-Tunnelling)** for the scan → inject → connect
 chain Routopsy builds on top of this.
 
+### IP-in-IP tunnelling
+
+| Topic | Reference |
+|-------|-----------|
+| IP-in-IP | [RFC 2003](https://datatracker.ietf.org/doc/html/rfc2003) — IPv4-in-IPv4 encapsulation (IP proto 4); outer IP header directly followed by the inner packet, **no shim header and no key** |
+| Vulnerability | [CVE-2020-10136](https://nvd.nist.gov/vuln/detail/CVE-2020-10136) / CERT/CC **VU#199397** — endpoints decapsulate unvalidated IP-in-IP from any source (CWE-290). The keyless sibling of GRE [CVE-2024-7595](https://nvd.nist.gov/vuln/detail/CVE-2024-7595); 6in4/SIT [CVE-2025-23018](https://nvd.nist.gov/vuln/detail/CVE-2025-23018) is the IPv6-inner member |
+| Prior research | Mathy Vanhoef & Angelos Beitis (VU#199397 reporters); Shu-Hao Tung, *From Spoofing to Tunnelling* (Black Hat USA 2025 / DEF CON 33 / HITCON 2025) — same decapsulate-and-route family as the GRE and VXLAN work above |
+
+See **[IP-in-IP tunnel injection](IP-in-IP-Tunnelling)** for the scan → inject →
+connect chain Routopsy builds on top of this.
+
 ### Layer-2 switching
 
 | Protocol | Specification |
@@ -87,7 +98,7 @@ takeover and ARP MITM.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [IP-in-IP tunnelling](IP-in-IP-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
 
 ---
 
