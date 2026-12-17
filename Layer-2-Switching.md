@@ -13,8 +13,9 @@ report the routing attacks produce.
 | **`--lldp-scan`** | LLDP (802.1AB) | Passively decode the directly-attached switch: identity, model/firmware, port, management IP, VLANs. |
 | **`--stp-scan` / `--stp-takeover`** | STP/RSTP (802.1D/802.1w) | Observe the spanning tree, then become the **root bridge** with a superior BPDU — bend L2 paths toward you. |
 | **`--arp-mitm`** | ARP (RFC 826) | Poison a victim↔gateway path to sit **on-path**, forward transparently, and report the intercepted peers. |
+| **`--vlan-hop`** | 802.1Q (QinQ) | Double-tag a frame (outer = trunk native VLAN, inner = target) to inject one-way into a VLAN you can't reach. |
 
-All three are **self-contained** modes driven over raw sockets — they need only
+All four are **self-contained** modes driven over raw sockets — they need only
 `--interface` and root, and don't touch the DRP `--scan`/`--attack` engine.
 
 > These attacks are validated on isolated segments. LLDP and STP use link-local
@@ -113,10 +114,43 @@ sudo -E uv run routopsy --arp-mitm --arp-victim 10.0.0.10 --arp-gateway 10.0.0.1
 > **Interception.** This silently intercepts another host's traffic. Only on
 > networks you are authorised to test.
 
+## 4. VLAN hopping — double-tagging across the trunk
+
+An 802.1Q trunk carries one **native VLAN** untagged, so a switch **pops one tag**
+when forwarding a native-VLAN frame onto the trunk. `--vlan-hop` abuses that: it
+sends a frame with **two** tags — outer = the native VLAN, inner = a target VLAN.
+The first switch accepts it on the native VLAN and pops the outer tag onto the
+trunk, putting a frame still tagged for the **target VLAN** on the wire; the far
+switch delivers it there. VLAN segmentation broken with a crafted frame.
+
+```bash
+# Hop an ICMP echo from the native VLAN into VLAN 20:
+sudo -E uv run routopsy --vlan-hop --interface eth0 --vlan-native 1 --vlan-target 20 \
+                        --vlan-target-ip 10.0.20.10 --vlan-src-ip 10.0.20.66
+
+# Or inject a gratuitous ARP to poison a VLAN-20 host's cache from outside it:
+sudo -E uv run routopsy --vlan-hop --interface eth0 --vlan-native 1 --vlan-target 20 \
+                        --vlan-src-ip 10.0.20.1 --vlan-arp-mac 02:11:22:33:44:55
+```
+
+- It is **one-way**: only the first hop pops a tag, and the target VLAN has no
+  tagged path back. So this *injects* (an ICMP probe, or a gratuitous ARP) rather
+  than opening a session — which is how it chains into the rest of Routopsy: a
+  forged routing packet or an ARP poison delivered one-way into an isolated VLAN.
+- **Preconditions:** you must sit on the trunk's **native VLAN** (outer tag ==
+  native), and the inner VLAN must be trunked to the far switch. If the native
+  VLAN is unused/tagged (best practice), the outer tag isn't popped and the frame
+  never crosses.
+- The `--vlan-arp-mac` payload reaches the far VLAN, but whether a host *caches*
+  it is the usual Linux ARP nuance (§3): an unsolicited reply won't **create** a
+  missing entry, only refresh an existing one.
+
+> **Breaks segmentation.** Only on networks you are authorised to test.
+
 ## Practice
 
 The **[Layer-2 switching labs](Playground#layer-2-switching-labs)** reproduce all
-three on a host you control:
+four on a host you control:
 
 - `playground/containerlab/lldp/` — a switch advertising LLDP + an attacker on the
   link; decode it with `--lldp-scan`.
@@ -125,6 +159,9 @@ three on a host you control:
 - `playground/containerlab/arp/` — a victim, its gateway, a server behind the
   gateway and an attacker on one segment; `--arp-mitm` poisons the path and the
   report lists the intercepted peers.
+- `playground/containerlab/vlan/` — two VLAN-filtering bridge switches on an
+  802.1Q trunk (native VLAN 1), an attacker on VLAN 1 and a victim on VLAN 20;
+  `--vlan-hop` double-tags a frame into VLAN 20.
 
 Each lab has a step-by-step `WALKTHROUGH.md`.
 
@@ -141,10 +178,14 @@ Each lab has a step-by-step `WALKTHROUGH.md`.
   mitigated by DAI/port security, the DRP `--inject-local` / `--redirect-local`
   variants intercept ingress to a host on your own subnet without it — see
   [DRP usage](DRP-Usage#local).)
+- **VLAN (double-tagging):** set the trunk **native VLAN to an unused VLAN** and
+  tag all native traffic (`vlan dot1q tag native`); never use VLAN 1; keep access
+  ports off the trunk native; and prune trunks to only the VLANs they must carry.
 
-> **Note on Cisco-only L2 protocols.** DTP (dynamic trunking), VTP (VLAN trunking
-> protocol) and CDP are Cisco-proprietary and not implemented here. VLAN hopping
-> via 802.1Q double-tagging is a separate, planned Routopsy capability.
+> **Note on Cisco-only L2 protocols.** VLAN hopping via 802.1Q double-tagging is
+> implemented (`--vlan-hop`, §4). The *switch-spoofing* variant via **DTP**
+> (dynamic trunk negotiation), plus **VTP** and **CDP**, are Cisco-proprietary
+> and not implemented here — they need a Cisco target.
 
 ---
 

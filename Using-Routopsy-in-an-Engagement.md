@@ -77,6 +77,7 @@ Pick the technique that matches the finding (all commands take `--target`):
 | Map the switch first (recon) | `--lldp-scan` | passively read the attached switch's identity, management IP and VLANs — no frame sent ([Layer-2 switching](Layer-2-Switching)) |
 | Unauth STP segment | `--stp-takeover` | emit a superior BPDU to **become the root bridge** and bend L2 paths toward you (disruptive) ([Layer-2 switching](Layer-2-Switching)) |
 | On-path without routing | `--arp-mitm` | ARP-poison a victim↔gateway path to intercept, with the peers written into the visibility `--report` ([Layer-2 switching](Layer-2-Switching)) |
+| Reach an isolated VLAN | `--vlan-hop` | 802.1Q double-tag a frame (via the trunk native VLAN) to inject one-way into a VLAN you can't route to ([Layer-2 switching](Layer-2-Switching)) |
 
 ### Crack — turn an authenticated speaker into an attackable one
 

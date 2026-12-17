@@ -72,6 +72,7 @@ exercised on an internal link. Build the image first:
 | `playground/containerlab/lldp/` | LLDP (802.1AB) — a switch advertising LLDP + an attacker on the link, decoded with `--lldp-scan` |
 | `playground/containerlab/stp/`  | STP/RSTP — two Linux-bridge switches + an attacker foothold; `--stp-takeover` steals the root |
 | `playground/containerlab/arp/`  | ARP MITM — victim, gateway, a server behind it + an attacker; `--arp-mitm` poisons the path and reports the intercepted peers |
+| `playground/containerlab/vlan/` | VLAN hopping — two VLAN-filtering bridge switches on an 802.1Q trunk (native VLAN 1), attacker on VLAN 1, victim on VLAN 20; `--vlan-hop` double-tags a frame into VLAN 20 |
 
 ```bash
 cd playground/containerlab/arp

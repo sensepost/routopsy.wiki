@@ -60,7 +60,8 @@ chain Routopsy builds on top of this.
 | LLDP | [IEEE 802.1AB](https://standards.ieee.org/standard/802_1AB-2016.html) — Link Layer Discovery Protocol (TLV format, EtherType `0x88cc`, group MAC `01:80:c2:00:00:0e`) |
 | STP / RSTP | [IEEE 802.1D](https://standards.ieee.org/standard/802_1D-2004.html) (STP) / [802.1w](https://standards.ieee.org/standard/802_1w-2001.html) (RSTP) — Bridge ID root election; BPDUs to `01:80:c2:00:00:00` |
 | ARP | [RFC 826](https://datatracker.ietf.org/doc/html/rfc826) — Address Resolution Protocol; the unauthenticated cache update the MITM abuses |
-| Hardening | BPDU guard / root guard (STP); [Dynamic ARP Inspection](https://datatracker.ietf.org/doc/html/rfc3756) + DHCP snooping (ARP); edge-port LLDP disable |
+| 802.1Q / VLAN | [IEEE 802.1Q](https://standards.ieee.org/standard/802_1Q-2018.html) — VLAN tagging; the native-VLAN-untagged trunk behaviour the double-tag hop abuses |
+| Hardening | BPDU guard / root guard (STP); [Dynamic ARP Inspection](https://datatracker.ietf.org/doc/html/rfc3756) + DHCP snooping (ARP); edge-port LLDP disable; unused/tagged trunk native VLAN (802.1Q double-tagging) |
 
 See **[Layer-2 switching attacks](Layer-2-Switching)** for LLDP recon, STP root
 takeover and ARP MITM.
