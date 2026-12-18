@@ -30,6 +30,10 @@ and forwarding is on, the host decapsulates proto-4 from any source.
 > Tung leaves "now join the routing protocol on the far side" as manual work —
 > that part is Routopsy's existing engine. See [Resources](Resources).
 
+Routopsy also ships **scan + inject** for the IPv6-inner sibling, **6in4/SIT** —
+see the [6in4 / SIT section](#6in4--sit--the-ipv6-inner-sibling) at the end of this
+page.
+
 ## The attack chain
 
 | Step | Mode | What it does |
@@ -180,6 +184,73 @@ the chain.
 | **Test it safely** | Reproduce the whole chain in containers — see [Practice](#practice) below (`playground/containerlab/ipip/`). No kernel-VXLAN-style hazards here; IP-in-IP via iproute2 is safe to run on the lab VMs. |
 | **Fix it** | See [Hardening](#hardening) below, ordered cheapest-first. The two that break the chain outright: **bind the tunnel to its peer and drop the `tunl0` catch-all** (stops the decap), and **authenticate every internal routing adjacency** (stops the peering even if the decap still succeeds). |
 
+## 6in4 / SIT — the IPv6-inner sibling
+
+6in4 ([RFC 4213](https://datatracker.ietf.org/doc/html/rfc4213) configured tunnels,
+the Linux `sit` driver) is the same flaw with an **IPv6** inner packet: an outer
+IPv4 header (**IP protocol 41**) followed directly by an inner IPv6 packet, no shim
+and no key. A vulnerable endpoint
+(**[CVE-2025-23018](https://nvd.nist.gov/vuln/detail/CVE-2025-23018)**, the
+IPv6-inner member of VU#199397) decapsulates proto-41 from any source and routes the
+inner IPv6 onward. Routopsy ships **scan** and **inject** for it — `--sit-scan` and
+`--sit-inject`, mirroring `--ipip-scan`/`--ipip-inject` with ICMPv6 instead of ICMP.
+The Linux catch-all fallback device is `sit0` (not `tunl0`).
+
+```bash
+# Scan: does the endpoint decapsulate unvalidated 6in4 and route the inner IPv6?
+sudo -E uv run routopsy --interface eth0 \
+     --sit-scan 198.51.100.2 --sit-overlay 2001:db8:20::/64
+
+# Inject a foothold (your own IPv6 source round-trips; --sit-listen confirms it) ...
+sudo -E uv run routopsy --interface eth0 --sit-inject 198.51.100.2 \
+     --sit-inner-target 2001:db8:20::11 --sit-listen 3
+
+# ... or spoof a trusted internal IPv6 source onto the far segment (one-way):
+sudo -E uv run routopsy --interface eth0 --sit-inject 198.51.100.2 \
+     --sit-inner-target 2001:db8:20::11 --sit-spoof-src 2001:db8:10::11
+```
+
+### The one thing that differs from IP-in-IP — an IPv6 return path
+
+The round-trip scan sets the inner IPv6 source to your own address and waits for the
+un-encapsulated reply, so the endpoint's interior must be able to **route an IPv6
+reply back to you** — a dual-stack underlay or a broker-assigned prefix, exactly what
+a real 6in4 broker already provides. Without that return path the round-trip scan
+sees nothing, though a one-way `--sit-spoof-src` inject still lands (capture inside
+the target to confirm). The IPv6 **routing follow-through** (a kernel `sit` netdev so
+the engine peers IPv6 BGP / OSPFv3 over the decap — the 6in4 analogue of
+`--ipip-connect`) is a later phase; the same BGP-not-OSPF return-path asymmetry will
+apply.
+
+### Threat model — `--sit-scan`
+
+Same recon primitive as `--ipip-scan`, over proto 41 with an ICMPv6 echo. The
+6in4-specific points:
+
+| | |
+|---|---|
+| **Preconditions** | IPv4 reachability to the endpoint with proto 41 permitted and crafted-packet capability (host root / `NET_RAW`) — **plus an IPv6 source the interior can route back to** (dual-stack underlay / broker prefix). No key. |
+| **Trust boundary crossed** | Probes whether the endpoint enforces source validation on the proto-41 underlay→IPv6-interior boundary. A reply means it is permeable to unsolicited 6in4. |
+| **Blast radius** | Recon only — no state changed. Confirms decapsulate-and-route and that internal IPv6 hosts answer; the enabler for inject. |
+| **Am I exposed?** | Does the endpoint answer 6in4 sourced from a non-peer? On Linux, is the catch-all `sit0` up with IPv6 forwarding on? A reply from anything other than your configured peer **is** the finding. |
+| **Test it safely** | [Practice](#practice) below — the `sit/` lab stands up a vulnerable 6in4 endpoint on a dual-stack underlay. |
+| **Fix it** | [Hardening](#hardening) below — bind the tunnel to its peer and drop the `sit0` catch-all. |
+
+### Threat model — `--sit-inject`
+
+Delivery of an inner IPv6 packet behind the endpoint — a round-tripping foothold
+(your own IPv6) or a one-way packet forged from a trusted internal IPv6
+(`--sit-spoof-src`).
+
+| | |
+|---|---|
+| **Preconditions** | Reachability + proto 41 + send capability (as for scan), plus an inner IPv6 target behind the endpoint. The spoofed-source variant needs **no return path**. |
+| **Trust boundary crossed** | Places an IPv6 packet into the interior that appears to originate inside — optionally from a host the interior trusts, crossing any IPv6 source-address trust (RA/ND, ACLs, application). |
+| **Blast radius** | Any internal IPv6 host the endpoint routes to. A forged internal source can reach internal services and **bypass ACLs or application trust keyed on an internal IPv6** (one-way — no replies return to you). Single packets or streams, not a routing change. |
+| **Am I exposed?** | The scan checks, **plus**: do internal IPv6 services or ACLs trust by source address, so a forged internal source is accepted? Is there IPv6 ingress filtering on the decapsulated path? |
+| **Test it safely** | [Practice](#practice) below — the `sit/` lab's spoofed-source injection is received by a host inside site B. |
+| **Fix it** | [Hardening](#hardening) below, plus IPv6 ingress filtering and not trusting by internal source address. |
+
 ## Practice
 
 The **[IP-in-IP tunnel-injection lab](Playground#containerlab-labs-drp)**
@@ -192,14 +263,21 @@ internal side — the plane the attacker reaches only via the decap. The
 receives, and a BGP session over `--ipip-connect` whose injected prefix
 `10.66.66.0/24` `r2` installs.
 
+The **6in4 lab** (`playground/containerlab/sit/`) is the IPv6-inner counterpart: two
+FRR sites over a 6in4 `tun0` with **OSPFv3** riding it, on a **dual-stack underlay**
+so the inner-IPv6 reply has a return path, and `r2` vulnerable via the catch-all
+`sit0` with IPv6 forwarding on. Its `WALKTHROUGH.md` runs `--sit-scan` and
+`--sit-inject` (round-trip foothold and a spoofed-source inject hostB receives).
+
 ## Hardening
 
-- **Bind IP-in-IP tunnels to a specific peer and drop proto 4 from any other
-  source.** Per-tunnel source checks (and disabling the catch-all `tunl0` fallback
-  on Linux — `ip link set tunl0 down`, or don't load `ipip` at all) defeat the
-  whole attack — a strict point-to-point tunnel bound to a `remote` peer rejects a
-  third-party source. IP-in-IP has no key to fall back on, so the source check is
-  the only control.
+- **Bind tunnels to a specific peer and drop proto 4 (and 41) from any other
+  source.** Per-tunnel source checks — and disabling the catch-all fallback devices
+  on Linux (`ip link set tunl0 down` for IP-in-IP, `sit0 down` for 6in4, or don't
+  load the `ipip`/`sit` modules at all) — defeat the whole attack: a strict
+  point-to-point tunnel bound to a `remote` peer rejects a third-party source.
+  Neither IP-in-IP nor 6in4 has a key to fall back on, so the source check is the
+  only control.
 - **Filter IP protocol 4 (and 41 for 6in4) at the perimeter** to only the known
   tunnel peers.
 - **Prefer authenticated/encrypted tunnels** (IPsec) over bare IP-in-IP.

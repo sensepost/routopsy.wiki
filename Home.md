@@ -19,7 +19,7 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 6. **[Kubernetes BGP](Kubernetes-BGP)** — fingerprint and hijack CNI (Calico/MetalLB/Cilium) BGP.
 7. **[VXLAN overlay](VXLAN-Overlay)** — scan VNIs, poison a VTEP's FDB, and hijack routing across a flood-and-learn overlay.
 8. **[GRE tunnelling](GRE-Tunnelling)** — inject into the network behind a GRE endpoint that decapsulates unvalidated GRE (CVE-2024-7595), then peer BGP over the decap.
-9. **[IP-in-IP tunnelling](IP-in-IP-Tunnelling)** — the keyless sibling: inject behind an endpoint that decapsulates unvalidated IP-in-IP (CVE-2020-10136), then peer BGP over the decap.
+9. **[IP-in-IP tunnelling](IP-in-IP-Tunnelling)** — the keyless sibling: inject behind an endpoint that decapsulates unvalidated IP-in-IP (CVE-2020-10136), then peer BGP over the decap; includes the 6in4/SIT IPv6-inner sibling (CVE-2025-23018, scan + inject).
 10. **[Layer-2 switching](Layer-2-Switching)** — LLDP recon, STP root-bridge takeover, ARP MITM and 802.1Q VLAN hopping on the switched segment.
 11. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
 12. **[BGP Inject](BGP-Inject)** — historical proof-of-concept C tool (superseded by the main BGP hijack; kept for reference).
