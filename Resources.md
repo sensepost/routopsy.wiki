@@ -74,7 +74,7 @@ chain Routopsy builds on top of this.
 
 See **[IP-in-IP tunnel injection](IP-in-IP-Tunnelling)** for the scan → inject →
 connect chain Routopsy builds on top of this — and the 6in4/SIT (proto 41, inner
-IPv6, CVE-2025-23018) scan + inject sibling documented on the same page.
+IPv6, CVE-2025-23018) scan + inject + connect sibling documented on the same page.
 
 ### Layer-2 switching
 

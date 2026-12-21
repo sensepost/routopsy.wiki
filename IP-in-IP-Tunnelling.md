@@ -30,9 +30,9 @@ and forwarding is on, the host decapsulates proto-4 from any source.
 > Tung leaves "now join the routing protocol on the far side" as manual work —
 > that part is Routopsy's existing engine. See [Resources](Resources).
 
-Routopsy also ships **scan + inject** for the IPv6-inner sibling, **6in4/SIT** —
-see the [6in4 / SIT section](#6in4--sit--the-ipv6-inner-sibling) at the end of this
-page.
+Routopsy also ships the full **scan → inject → connect** chain for the IPv6-inner
+sibling, **6in4/SIT** — see the [6in4 / SIT section](#6in4--sit--the-ipv6-inner-sibling)
+at the end of this page.
 
 ## The attack chain
 
@@ -192,9 +192,10 @@ IPv4 header (**IP protocol 41**) followed directly by an inner IPv6 packet, no s
 and no key. A vulnerable endpoint
 (**[CVE-2025-23018](https://nvd.nist.gov/vuln/detail/CVE-2025-23018)**, the
 IPv6-inner member of VU#199397) decapsulates proto-41 from any source and routes the
-inner IPv6 onward. Routopsy ships **scan** and **inject** for it — `--sit-scan` and
-`--sit-inject`, mirroring `--ipip-scan`/`--ipip-inject` with ICMPv6 instead of ICMP.
-The Linux catch-all fallback device is `sit0` (not `tunl0`).
+inner IPv6 onward. Routopsy ships the full **scan → inject → connect** chain for it —
+`--sit-scan`, `--sit-inject` and `--sit-connect`, mirroring the `--ipip-*` modes with
+ICMPv6 instead of ICMP and an IPv6 inner. The Linux catch-all fallback device is
+`sit0` (not `tunl0`).
 
 ```bash
 # Scan: does the endpoint decapsulate unvalidated 6in4 and route the inner IPv6?
@@ -217,10 +218,9 @@ un-encapsulated reply, so the endpoint's interior must be able to **route an IPv
 reply back to you** — a dual-stack underlay or a broker-assigned prefix, exactly what
 a real 6in4 broker already provides. Without that return path the round-trip scan
 sees nothing, though a one-way `--sit-spoof-src` inject still lands (capture inside
-the target to confirm). The IPv6 **routing follow-through** (a kernel `sit` netdev so
-the engine peers IPv6 BGP / OSPFv3 over the decap — the 6in4 analogue of
-`--ipip-connect`) is a later phase; the same BGP-not-OSPF return-path asymmetry will
-apply.
+the target to confirm). The IPv6 **routing follow-through** is `--sit-connect`
+(below): a kernel `sit` netdev so the engine peers IPv6 BGP over the decap, the 6in4
+analogue of `--ipip-connect`. The same BGP-not-OSPFv3 return-path asymmetry applies.
 
 ### Threat model — `--sit-scan`
 
@@ -251,6 +251,47 @@ Delivery of an inner IPv6 packet behind the endpoint — a round-tripping footho
 | **Test it safely** | [Practice](#practice) below — the `sit/` lab's spoofed-source injection is received by a host inside site B. |
 | **Fix it** | [Hardening](#hardening) below, plus IPv6 ingress filtering and not trusting by internal source address. |
 
+### Routing follow-through — `--sit-connect`
+
+`--sit-connect` gives the OS a real kernel 6in4 tunnel to the endpoint and routes an
+internal IPv6 target through it, so Routopsy's engine peers **IPv6 BGP** over the
+decap with no engine changes — the 6in4 analogue of
+[`--ipip-connect`](#3-connect--peer-a-routing-protocol-over-the-decap).
+
+```bash
+# Kernel 6in4 tunnel to the endpoint, routing its internal IPv6 BGP peer through it.
+sudo -E uv run routopsy --interface eth0 --sit-connect 198.51.100.2 \
+     --sit-route 2001:db8:20::1/128
+# [+]ropsit0 is up routing 2001:db8:20::1/128
+
+# Then peer IPv6 BGP with the internal speaker and inject a prefix:
+sudo -E uv run routopsy --scan --attack --protocol bgp \
+     --interface eth0 --target 2001:db8:20::1 --asn 65066 --inject 2001:db8:66::/64
+
+# tear the kernel 6in4 tunnel back down:
+sudo -E uv run routopsy --sit-connect 198.51.100.2 --sit-disconnect
+```
+
+Routopsy pins the tunnel route's preferred source to your underlay IPv6, so the
+internal speaker's replies return to an address the endpoint can route back to. The
+endpoint has no tunnel back, so those replies arrive un-encapsulated — **TCP-based
+IPv6 BGP tolerates this; interface-bound OSPFv3 will not form adjacency across it**
+(the same "BGP yes, OSPF no" outcome as the IP-in-IP and GRE connects).
+
+### Threat model — `--sit-connect`
+
+Turns the decap into an **IPv6 routing adjacency** behind the endpoint — the step
+that carries the real risk, as with the other connects.
+
+| | |
+|---|---|
+| **Preconditions** | (1) IPv4 reachability to the endpoint with proto 41 permitted; (2) a reachable internal **IPv6** routing speaker behind it to peer with; (3) the ability to create a tunnel netdev on the attacker side (root / `NET_RAW`); (4) an underlay IPv6 the interior can route back to. No key. |
+| **Trust boundary crossed** | The same underlay→interior boundary as scan/inject, now crossed as a routing peer: the device decapsulates 6in4 **and** speaks an IPv6 IGP/BGP on its inside. |
+| **Blast radius** | The reachability of the IPv6 routing domain behind the endpoint, not one host. An injected more-specific pulls internal IPv6 traffic across the endpoint (interception / MITM) or opens segments the ACLs never expected the outside to reach. *Caveat:* the return path is asymmetric, so this is a **BGP** attack, not an OSPFv3 one. |
+| **Am I exposed?** | Is the catch-all `sit0` up with IPv6 forwarding on, **and** is there an internal BGP/OSPFv3 speaker reachable on the inside with no neighbour authentication (TCP-AO/MD5 off, permissive config)? That pair is the exploitable one. |
+| **Test it safely** | [Practice](#practice) below — the `sit/` lab's `r2` speaks internal IPv6 BGP; `--sit-connect` peers it and the injected prefix is installed. |
+| **Fix it** | [Hardening](#hardening) below — bind the tunnel to its peer, drop the `sit0` catch-all, and authenticate every internal routing adjacency. |
+
 ## Practice
 
 The **[IP-in-IP tunnel-injection lab](Playground#containerlab-labs-drp)**
@@ -266,8 +307,10 @@ receives, and a BGP session over `--ipip-connect` whose injected prefix
 The **6in4 lab** (`playground/containerlab/sit/`) is the IPv6-inner counterpart: two
 FRR sites over a 6in4 `tun0` with **OSPFv3** riding it, on a **dual-stack underlay**
 so the inner-IPv6 reply has a return path, and `r2` vulnerable via the catch-all
-`sit0` with IPv6 forwarding on. Its `WALKTHROUGH.md` runs `--sit-scan` and
-`--sit-inject` (round-trip foothold and a spoofed-source inject hostB receives).
+`sit0` with IPv6 forwarding on — `r2` also speaks internal IPv6 BGP (`2001:db8:20::1`),
+the plane reached only via the decap. Its `WALKTHROUGH.md` runs the whole chain:
+`--sit-scan`, a spoofed-source `--sit-inject` hostB receives, and an IPv6-BGP session
+over `--sit-connect` whose injected prefix `2001:db8:66::/64` `r2` installs.
 
 ## Hardening
 
