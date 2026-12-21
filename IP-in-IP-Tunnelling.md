@@ -89,6 +89,35 @@ your own endpoint to see exactly what an outsider sees.
 | **Test it safely** | [Practice](#practice) below stands up a vulnerable endpoint you can scan. |
 | **Fix it** | [Hardening](#hardening) below — binding the tunnel to its peer and dropping the `tunl0` catch-all makes this scan come back empty. |
 
+### Defeating source validation — `--ipip-outer-src`
+
+Not every endpoint is a blind catch-all. Some appliances **source-validate the
+decap**: they decapsulate an IP-in-IP packet only when its **outer source** matches
+the configured tunnel peer, and silently drop everything else — so the scan above
+comes back empty even though the endpoint *does* decapsulate-and-route for its real
+peer. (RouterOS 7.x behaves this way: an IP-in-IP interface decapsulates only from the
+address set as its `remote-address`, not Linux-style from anyone.)
+
+`--ipip-outer-src <peer-ip>` forges the **outer** source to that configured peer,
+while the **inner** source stays your own reachable address so the decapsulated reply
+still returns to you. The endpoint accepts the packet as if it came from its peer,
+decapsulates it, and routes the inner packet inward:
+
+```bash
+# Endpoint decapsulates only from its configured peer 203.0.113.9.
+# Forge that outer source; keep the inner source ours so the reply routes back.
+sudo -E uv run routopsy --interface eth0 \
+     --ipip-scan 198.51.100.2 --ipip-overlay 10.20.20.0/24 \
+     --ipip-outer-src 203.0.113.9
+```
+
+The same flag applies to `--ipip-inject`. Because you are forging the outer source,
+you need a position where that spoofed packet reaches the endpoint — on-path or
+same-segment, or an egress that does not enforce BCP 38. **If a plain scan comes back
+empty but you know (or can guess) the configured peer, retry with `--ipip-outer-src`
+before concluding the endpoint is not vulnerable** — source validation narrows who can
+reach the decap, it does not fix decapsulate-and-route.
+
 ## 2. Inject — put a packet into the far network
 
 Once the decap is confirmed, `--ipip-inject` delivers an inner packet behind the
@@ -235,6 +264,31 @@ Same recon primitive as `--ipip-scan`, over proto 41 with an ICMPv6 echo. The
 | **Am I exposed?** | Does the endpoint answer 6in4 sourced from a non-peer? On Linux, is the catch-all `sit0` up with IPv6 forwarding on? A reply from anything other than your configured peer **is** the finding. |
 | **Test it safely** | [Practice](#practice) below — the `sit/` lab stands up a vulnerable 6in4 endpoint on a dual-stack underlay. |
 | **Fix it** | [Hardening](#hardening) below — bind the tunnel to its peer and drop the `sit0` catch-all. |
+
+### Defeating source validation — `--sit-outer-src`
+
+As with GRE and IP-in-IP, some appliances **source-validate the decap**: they
+decapsulate a 6in4 packet only when its **outer (IPv4) source** matches the configured
+tunnel peer, and silently drop everything else — so the `--sit-scan` above comes back
+empty even though the endpoint *does* decapsulate-and-route for its real peer.
+(RouterOS 7.x behaves this way: a 6in4 interface decapsulates only from the IPv4
+address set as its `remote-address`.)
+
+`--sit-outer-src <peer-ipv4>` forges the **outer IPv4** source to that configured peer,
+while the **inner IPv6** source stays your own reachable address so the decapsulated
+reply still returns to you:
+
+```bash
+# Endpoint decapsulates only from its configured IPv4 peer 203.0.113.9.
+sudo -E uv run routopsy --interface eth0 \
+     --sit-scan 198.51.100.2 --sit-overlay 2001:db8:20::/64 \
+     --sit-outer-src 203.0.113.9
+```
+
+The same flag applies to `--sit-inject`. You need a position where the spoofed outer
+source reaches the endpoint — on-path or same-segment, or an egress without BCP 38.
+**If a plain `--sit-scan` is empty but you know the configured peer, retry with
+`--sit-outer-src` before concluding the endpoint is not vulnerable.**
 
 ### Threat model — `--sit-inject`
 

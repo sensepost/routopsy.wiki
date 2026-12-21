@@ -81,6 +81,35 @@ endpoint to see exactly what an outsider sees.
 | **Test it safely** | [Practice](#practice) below stands up a vulnerable endpoint you can scan. |
 | **Fix it** | [Hardening](#hardening) below — binding the tunnel to its peer and dropping the `gre0` catch-all makes this scan come back empty. |
 
+### Defeating source validation — `--gre-outer-src`
+
+Not every endpoint is a blind catch-all. Some appliances **source-validate the
+decap**: they decapsulate a GRE packet only when its **outer source** matches the
+configured tunnel peer, and silently drop everything else — so the scan above comes
+back empty even though the endpoint *does* decapsulate-and-route for its real peer.
+(RouterOS 7.x behaves this way: a GRE interface decapsulates only from the address
+set as its `remote-address`, not Linux-style from anyone.)
+
+`--gre-outer-src <peer-ip>` forges the **outer** source to that configured peer,
+while the **inner** source stays your own reachable address so the decapsulated reply
+still returns to you. The endpoint accepts the packet as if it came from its peer,
+decapsulates it, and routes the inner packet inward:
+
+```bash
+# Endpoint decapsulates only from its configured peer 203.0.113.9.
+# Forge that outer source; keep the inner source ours so the reply routes back.
+sudo -E uv run routopsy --interface eth0 \
+     --gre-scan 198.51.100.2 --gre-overlay 10.20.20.0/24 \
+     --gre-outer-src 203.0.113.9
+```
+
+The same flag applies to `--gre-inject`. Because you are forging the outer source,
+you need a position where that spoofed packet reaches the endpoint — on-path or
+same-segment, or an egress that does not enforce BCP 38. **If a plain scan comes back
+empty but you know (or can guess) the configured peer, retry with `--gre-outer-src`
+before concluding the endpoint is not vulnerable** — source validation narrows who can
+reach the decap, it does not fix decapsulate-and-route.
+
 ## 2. Inject — put a packet into the far network
 
 Once the decap is confirmed, `--gre-inject` delivers an inner packet behind the
