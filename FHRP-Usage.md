@@ -19,8 +19,6 @@ An unauthenticated advertisement (HSRP with no/weak auth, VRRP `authtype none`,
 GLBP with no MD5) from the active gateway is reported as vulnerable, along with
 the speaker's address and priority.
 
-![FHRP scan](https://github.com/sensepost/routopsy/raw/master/docs/images/fhrp_scan.png)
-
 ## Attack
 
 The attack sends higher-priority HSRP/VRRP messages so the attacker wins the
