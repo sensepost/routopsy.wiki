@@ -53,6 +53,18 @@ fingerprints and hijacks these sessions.
 See **[VXLAN overlay hijacking](VXLAN-Overlay)** for the scan → inject → route
 chain Routopsy builds on top of this.
 
+### GENEVE overlays
+
+| Topic | Reference |
+|-------|-----------|
+| GENEVE | [RFC 8926](https://datatracker.ietf.org/doc/html/rfc8926) — the encapsulation (UDP/6081, 24-bit VNI, a base-header protocol type for Ethernet-`0x6558` or bare-L3 inner payloads) behind NSX-T, OVN/OVN-Kubernetes and OpenStack Neutron |
+| Cloud fabric | **AWS Gateway Load Balancer** uses GENEVE (UDP/6081) to carry traffic to tenant security appliances; appliance ENIs with **source/dest check disabled** lose the anti-spoof control |
+| Vulnerability | CERT/CC **[VU#199397](https://kb.cert.org/vuls/id/199397)** — the decapsulate-and-route family (CWE-290): endpoints decapsulate traffic from any source. Siblings: GRE [CVE-2024-7595](https://nvd.nist.gov/vuln/detail/CVE-2024-7595), IP-in-IP [CVE-2020-10136](https://nvd.nist.gov/vuln/detail/CVE-2020-10136), 6in4/SIT [CVE-2025-23018](https://nvd.nist.gov/vuln/detail/CVE-2025-23018) |
+| Prior research | Shu-Hao Tung, *From Spoofing to Tunnelling* (Black Hat USA 2025 / DEF CON 33 / HITCON 2025) — the VXLAN flood-and-learn hijack GENEVE mirrors on UDP/6081 |
+
+See **[GENEVE overlay hijacking](GENEVE-Overlay)** for the scan → inject → route
+chain Routopsy builds on top of this.
+
 ### GRE tunnelling
 
 | Topic | Reference |
@@ -99,7 +111,7 @@ takeover and ARP MITM.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [IP-in-IP tunnelling](IP-in-IP-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GENEVE overlay](GENEVE-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [IP-in-IP tunnelling](IP-in-IP-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
 
 ---
 

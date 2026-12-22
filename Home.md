@@ -20,10 +20,11 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 7. **[VXLAN overlay](VXLAN-Overlay)** — scan VNIs, poison a VTEP's FDB, and hijack routing across a flood-and-learn overlay.
 8. **[GRE tunnelling](GRE-Tunnelling)** — inject into the network behind a GRE endpoint that decapsulates unvalidated GRE (CVE-2024-7595), then peer BGP over the decap.
 9. **[IP-in-IP tunnelling](IP-in-IP-Tunnelling)** — the keyless sibling: inject behind an endpoint that decapsulates unvalidated IP-in-IP (CVE-2020-10136), then peer BGP over the decap; includes the 6in4/SIT IPv6-inner sibling (CVE-2025-23018, scan + inject + connect).
-10. **[Layer-2 switching](Layer-2-Switching)** — LLDP recon, STP root-bridge takeover, ARP MITM and 802.1Q VLAN hopping on the switched segment.
-11. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
-12. **[BGP Inject](BGP-Inject)** — historical proof-of-concept C tool (superseded by the main BGP hijack; kept for reference).
-13. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
+10. **[GENEVE overlay](GENEVE-Overlay)** — the UDP/6081 overlay behind NSX-T, OVN and AWS Gateway Load Balancer: scan VNIs, poison the endpoint FDB, and hijack routing across it (VU#199397 decapsulate-and-route family).
+11. **[Layer-2 switching](Layer-2-Switching)** — LLDP recon, STP root-bridge takeover, ARP MITM and 802.1Q VLAN hopping on the switched segment.
+12. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
+13. **[BGP Inject](BGP-Inject)** — historical proof-of-concept C tool (superseded by the main BGP hijack; kept for reference).
+14. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
 
 ## Supported protocols
 
@@ -31,7 +32,7 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 |-------|-----------|
 | DRP   | OSPFv2, RIPv2, EIGRP, IS-IS, BGP |
 | FHRP  | HSRP (v1 & v2), VRRP, GLBP |
-| Overlay | VXLAN (flood-and-learn: VNI scan, FDB poison, route hijack); GRE tunnel injection (RFC 2784, CVE-2024-7595); IP-in-IP tunnel injection (RFC 2003, CVE-2020-10136) |
+| Overlay | VXLAN (flood-and-learn: VNI scan, FDB poison, route hijack); GENEVE (RFC 8926, UDP/6081: VNI scan, FDB poison, route hijack — VU#199397 / AWS GWLB); GRE tunnel injection (RFC 2784, CVE-2024-7595); IP-in-IP tunnel injection (RFC 2003, CVE-2020-10136) |
 | L2 / switching | LLDP (802.1AB) recon, STP/RSTP (802.1D/802.1w) root takeover, ARP (RFC 826) MITM, 802.1Q VLAN double-tag hopping |
 
 > Only run Routopsy against networks you are authorised to test.
