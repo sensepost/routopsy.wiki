@@ -101,6 +101,18 @@ IPv6, CVE-2025-23018) scan + inject + connect sibling documented on the same pag
 See **[Layer-2 switching attacks](Layer-2-Switching)** for LLDP recon, STP root
 takeover and ARP MITM.
 
+### SD-WAN & cloud fabrics
+
+| Topic | Reference |
+|-------|-----------|
+| SD-WAN BGP overlay | [RFC 10090](https://www.rfc-editor.org/info/rfc10090) — *BGP Usage for SD-WAN Overlay Networks*; notes that IPsec (ESP) alone can't carry a per-VPN ID, so overlays wrap the inner packet in **GRE or VXLAN** to embed the SD-WAN VPN identifier |
+| AWS Transit Gateway Connect | [AWS docs](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html) — **GRE + BGP** to a tenant appliance (GRE has no keepalive; BGP keepalives stand in) |
+| AWS Cloud WAN Connect | [AWS docs](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-connect-attachment.html) — **GRE** or **`NO_ENCAP`** tunnel-less native-L3 BGP peering |
+| Cisco Catalyst SD-WAN encapsulation | [Cisco docs](https://www.cisco.com/c/en/us/support/docs/routers/sd-wan/220314-configure-ipsec-and-gre-in-the-same-tunn.html) — each tunnel needs IPsec and/or GRE; GRE-only TLOCs and GRE TLOC-extensions are valid |
+
+See **[SD-WAN & cloud fabrics](SD-WAN-and-Cloud-Fabrics)** for how Routopsy's GRE /
+GENEVE / BGP attacks map onto each vendor and fabric.
+
 ## Tooling
 
 - [containerlab](https://containerlab.dev/) — the lab framework the practice networks use.
@@ -111,7 +123,7 @@ takeover and ARP MITM.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GENEVE overlay](GENEVE-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [IP-in-IP tunnelling](IP-in-IP-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GENEVE overlay](GENEVE-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [IP-in-IP tunnelling](IP-in-IP-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [SD-WAN & cloud fabrics](SD-WAN-and-Cloud-Fabrics) · [Playground](Playground)
 
 ---
 

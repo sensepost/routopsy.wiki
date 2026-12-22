@@ -25,6 +25,7 @@ Black Hat USA 2020 talk, [Routopsy – Hacking Routing with Routers](https://sen
 12. **[Playground](Playground)** — deliberately vulnerable labs (containerlab and Docker Compose) to practise against.
 13. **[BGP Inject](BGP-Inject)** — historical proof-of-concept C tool (superseded by the main BGP hijack; kept for reference).
 14. **[Resources](Resources)** — background, protocol specs (RFCs) and the tooling the labs use.
+15. **[SD-WAN & cloud fabrics](SD-WAN-and-Cloud-Fabrics)** — positioning guide: how the existing GRE/GENEVE/BGP attacks map onto real SD-WAN vendors (Cisco/Fortinet/VeloCloud, GRE-to-cloud) and cloud transit fabrics (AWS TGW Connect, Cloud WAN, Gateway Load Balancer).
 
 ## Supported protocols
 

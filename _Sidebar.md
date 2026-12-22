@@ -32,6 +32,8 @@
 
 ## Reference
 
+- [SD-WAN & cloud fabrics](SD-WAN-and-Cloud-Fabrics)
+  - positioning the attacks onto real products
 - [Resources](Resources)
 
 ---
