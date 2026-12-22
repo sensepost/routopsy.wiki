@@ -25,6 +25,7 @@ Requires [containerlab](https://containerlab.dev/install/) plus Docker and root.
 | `playground/containerlab/bgp/`   | BGP (two routers, iBGP) |
 | `playground/containerlab/vxlan/` | VXLAN overlay (two VTEPs, VNI 5000, **OSPF over the overlay**) — for [VXLAN overlay hijacking](VXLAN-Overlay) |
 | `playground/containerlab/geneve/` | GENEVE overlay (two endpoints, VNI 5000/UDP 6081, **OSPF over the overlay**) — for [GENEVE overlay hijacking](GENEVE-Overlay) |
+| `playground/containerlab/evpn/`   | EVPN-VXLAN fabric (leaf-spine, spine iBGP **EVPN route-reflector**, two leaf VTEPs `advertise-all-vni`, OSPF underlay, VNI 10100; a rogue peer the spine accepts) — for [EVPN MAC hijacking](EVPN-MAC-Hijack) |
 | `playground/containerlab/gre/`   | GRE tunnel between two sites (**OSPF over the tunnel**, a vulnerable decap endpoint, an off-path attacker) — for [GRE tunnel injection](GRE-Tunnelling) |
 | `playground/containerlab/ipip/`  | IP-in-IP tunnel between two sites (**OSPF over the tunnel**, a vulnerable `tunl0` decap endpoint that also speaks internal BGP, an off-path attacker) — for [IP-in-IP tunnel injection](IP-in-IP-Tunnelling) |
 | `playground/containerlab/sit/`   | 6in4 tunnel between two sites (**OSPFv3 over the tunnel**, dual-stack underlay, a vulnerable `sit0` decap endpoint that also speaks internal IPv6 BGP, an off-path attacker) — for the [6in4/SIT scan · inject · connect](IP-in-IP-Tunnelling#6in4--sit--the-ipv6-inner-sibling) |

@@ -19,6 +19,8 @@
   - VNI scan · FDB poison · route hijack
 - [GENEVE Overlay](GENEVE-Overlay)
   - VNI scan · FDB poison · route hijack
+- [EVPN MAC Hijack](EVPN-MAC-Hijack)
+  - control-plane recon · Type-2 MAC hijack
 - [GRE Tunnelling](GRE-Tunnelling)
   - decap scan · inject · route hijack
 - [IP-in-IP Tunnelling](IP-in-IP-Tunnelling)

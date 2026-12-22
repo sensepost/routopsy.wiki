@@ -65,6 +65,18 @@ chain Routopsy builds on top of this.
 See **[GENEVE overlay hijacking](GENEVE-Overlay)** for the scan → inject → route
 chain Routopsy builds on top of this.
 
+### EVPN control plane
+
+| Topic | Reference |
+|-------|-----------|
+| EVPN | [RFC 7432](https://datatracker.ietf.org/doc/html/rfc7432) — BGP MPLS-based Ethernet VPN: MAC/IP reachability signalled as MP-BGP routes (AFI 25 L2VPN / SAFI 70 EVPN), Type-2 (MAC/IP) and Type-3 (IMET). The control-plane alternative to flood-and-learn VXLAN |
+| VXLAN data plane | [RFC 8365](https://datatracker.ietf.org/doc/html/rfc8365) — a network virtualization overlay (NVO3) using EVPN as the control plane for VXLAN, including the auto-derived Route Target and the VNI-in-label encoding |
+| Session security | [RFC 5925](https://datatracker.ietf.org/doc/html/rfc5925) (TCP-AO) / TCP-MD5 — authenticating the BGP sessions the hijack relies on being open; MAC-mobility duplicate-address detection (RFC 7432 §15) bounds a flapping MAC |
+| Prior research | The novel control-plane step Shu-Hao Tung's *From Spoofing to Tunnelling* (Black Hat USA 2025 / DEF CON 33 / HITCON 2025) leaves as future work after the data-plane VXLAN hijack |
+
+See **[EVPN MAC hijacking](EVPN-MAC-Hijack)** for the control-plane recon → Type-2
+MAC hijack this enables.
+
 ### GRE tunnelling
 
 | Topic | Reference |
@@ -123,7 +135,7 @@ GENEVE / BGP attacks map onto each vendor and fabric.
 
 ## See also
 
-- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GENEVE overlay](GENEVE-Overlay) · [GRE tunnelling](GRE-Tunnelling) · [IP-in-IP tunnelling](IP-in-IP-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [SD-WAN & cloud fabrics](SD-WAN-and-Cloud-Fabrics) · [Playground](Playground)
+- [DRP usage](DRP-Usage) · [FHRP usage](FHRP-Usage) · [Auth cracking](Auth-Cracking) · [Kubernetes BGP](Kubernetes-BGP) · [VXLAN overlay](VXLAN-Overlay) · [GENEVE overlay](GENEVE-Overlay) · [EVPN MAC hijack](EVPN-MAC-Hijack) · [GRE tunnelling](GRE-Tunnelling) · [IP-in-IP tunnelling](IP-in-IP-Tunnelling) · [Layer-2 switching](Layer-2-Switching) · [SD-WAN & cloud fabrics](SD-WAN-and-Cloud-Fabrics) · [Playground](Playground)
 
 ---
 

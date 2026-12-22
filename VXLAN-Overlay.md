@@ -205,7 +205,9 @@ check), the OSPF adjacency across the tunnel, and end-to-end reachability.
 - **Authenticate / control the tunnel.** Move to an **EVPN** control plane
   (BGP-signalled MAC/IP learning) instead of data-plane flood-and-learn, so a
   VTEP won't accept frames from an unknown peer, and filter UDP/4789 to known
-  VTEPs.
+  VTEPs. But note that only shifts the trust onto the BGP session — an
+  unauthenticated EVPN fabric has its own, fabric-wide MAC hijack (see
+  [EVPN MAC hijacking](EVPN-MAC-Hijack)); authenticate those sessions too.
 - **Protect the overlay routing like any other.** OSPF/BGP running across the
   overlay is only as safe as its authentication — use protocol auth (and see
   [Auth Cracking](Auth-Cracking) for why weak keys don't help). A more-specific
