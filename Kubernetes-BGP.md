@@ -55,6 +55,22 @@ A private ASN is a *hint*, not proof — plenty of enterprises number internal
 iBGP privately too — but on a segment carrying pod CIDRs or RFC 5737 service
 pools it is a strong tell.
 
+### Threat model
+
+Recon is passive — it listens for BGP OPENs and fingerprints likely CNI nodes by
+their private ASN. It sends nothing and changes no state; its value to a **defender**
+is as the exposure check — run it on your own node segment to see what an on-link
+attacker would learn before injecting.
+
+| | |
+|---|---|
+| **Preconditions** | A capture position **on the node's BGP segment** and a BGP **OPEN crossing during the window** (OPENs are sent only at session setup — bounce a peer to force a fresh one). Listen-only; no peering, no injection. |
+| **Trust boundary crossed** | None actively — observational fingerprinting of who speaks BGP on the segment and whether the ASN/prefixes mark it as a CNI node. |
+| **Blast radius** | Recon only — yields CNI node IPs, ASNs, router-ids and the pod/VIP prefixes in play. The enabler for the hijack, not an impact itself. |
+| **Am I exposed?** | Are BGP OPENs observable on a segment reachable by non-fabric hosts (or by HostNetwork / NET_RAW pods)? Does a private/Calico `64512` ASN sit on a segment carrying pod CIDRs or service pools? |
+| **Test it safely** | [Practice](#practice) below — the MetalLB lab is exactly what this fingerprints. |
+| **Fix it** | [Hardening](#hardening) below — restricting TCP/179 to known peers and isolating the node segment shrink who can observe or reach the sessions. |
+
 ## 2. Hijack — steal pod / service traffic
 
 Routers forward by **longest-prefix match**, so you don't need to win BGP
@@ -102,6 +118,21 @@ are the same machine, and BGP allows one session per IP pair, so you can't be a
 *separate* peer there without adding a host; see the lab's note. On a real
 cluster you typically peer **the ToR or route reflector** from another address
 on the fabric, or stand up on a segment where the nodes will accept you.
+
+### Threat model
+
+The hijack is the general primitive Routopsy exists for — **an unauthenticated routing
+adjacency on a reachable segment** — applied to a cluster's fabric, where the payoff is
+pod and service-VIP traffic rather than a single subnet.
+
+| | |
+|---|---|
+| **Preconditions** | A position on the **node BGP segment** and a peer that will talk to you (permissive listen-range or an explicit neighbour), with the session **unauthenticated** (no TCP-MD5 — the CNI default). Reachable from: the physical/underlay fabric segment; a **HostNetwork pod** (has the node IP); a pod retaining **NET_RAW** (can spoof the node IP); or **node root**. **Not** reachable from an ordinary NATed pod. |
+| **Trust boundary crossed** | The attacker becomes an **accepted BGP neighbour** on the cluster fabric and originates prefixes — crossing the routing-trust boundary the CNI assumes only nodes and the ToR/route-reflector sit inside. |
+| **Blast radius** | A more-specific over a pod CIDR or LoadBalancer pool wins longest-prefix-match and **steals that traffic cluster-wide** — every router that installs it, not one subnet. A service `/32` is a best-path contest instead. With **Graceful Restart** the interception **outlives the rogue session** (stale routes for the restart timer; the capability-strip trick can lock it). Blackhole or on-path interception of live cluster traffic. |
+| **Am I exposed?** | Are the CNI BGP sessions unauthenticated (no `nodeMeshPassword` / per-peer TCP-MD5)? Is there a permissive listen-range or no import policy? Can a HostNetwork or NET_RAW pod reach **TCP/179** on a node or the ToR? |
+| **Test it safely** | [Practice](#practice) below — the MetalLB lab and the `containerlab/bgp` more-specific demo. |
+| **Fix it** | [Hardening](#hardening) below — TCP-MD5 on every session (Calico ≥ v3.16.3), drop NET_RAW from pods, and restrict TCP/179 to known peers. |
 
 ## 3. Practice
 

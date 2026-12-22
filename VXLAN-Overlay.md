@@ -65,6 +65,22 @@ sudo -E uv run routopsy --interface eth0 \
 > multicast-source ARP and never reply — an early version missed live VNIs for
 > exactly this reason.
 
+### Threat model
+
+`--vxlan-scan` is reconnaissance — it sends VXLAN-encapsulated ARP probes from an
+arbitrary underlay source and watches for a decapsulated reply. It changes no state;
+its value to a **defender** is that it *is* the exposure check — point it at your own
+VTEP to see which VNIs answer an unsolicited frame.
+
+| | |
+|---|---|
+| **Preconditions** | **IP reachability** to the VTEP's underlay address with **UDP/4789** (and/or the legacy **8472**) permitted, and the ability to send crafted VXLAN (host root or `NET_RAW`). No VNI or key needed — enumerating live VNIs is the point. Knowing (or guessing) the overlay subnet helps, so a host exists to answer the probe. |
+| **Trust boundary crossed** | Probes whether the VTEP decapsulates and answers a flood-and-learn frame from a source that is **not a fabric peer** — the underlay→overlay boundary. A reply means the overlay is permeable to unsolicited VXLAN. |
+| **Blast radius** | Recon only — enumerates which VNIs the VTEP serves and leaks overlay host IP/MACs. No FDB change, no traffic redirected. It is the enabler for inject and route, not an impact in itself. |
+| **Am I exposed?** | Does the VTEP answer VXLAN sourced from a non-fabric address? Is it **flood-and-learn** (no EVPN control plane)? Is UDP/4789 reachable from anything but the known VTEPs? A reply to this probe from a non-fabric source **is** the finding. |
+| **Test it safely** | [Practice](#practice) below stands up a flood-and-learn overlay you can scan. |
+| **Fix it** | [Hardening](#hardening) below — an EVPN control plane and filtering UDP/4789 to known VTEPs make this scan come back empty. |
+
 ## 2. Inject — foothold, FDB poison, capture
 
 Once a VNI is known, `--vxlan-inject` works that single overlay (pass one
@@ -90,6 +106,22 @@ sudo -E uv run routopsy --interface eth0 --vxlan-inject 192.0.2.50 \
   broadcast/unknown-unicast.
 - **`--vxlan-listen <secs>`** passively captures the frames that then flood to
   you.
+
+### Threat model
+
+`--vxlan-inject` turns a known VNI into **presence on the stretched segment**: an L3
+reachability proof (`--vxlan-reach`), or an FDB poison (`--vxlan-poison`) that makes
+the victim VTEP flood traffic to you. No routing adjacency yet (that is route), but it
+reaches overlay hosts directly and can redirect live tenant traffic.
+
+| | |
+|---|---|
+| **Preconditions** | Reachability + UDP/4789 + send capability (as for scan), plus a **known live VNI** (from scan). `--vxlan-reach` needs an overlay IP that answers; `--vxlan-poison` needs a victim inner MAC (or `ff:ff:ff:ff:ff:ff` for broadcast/unknown-unicast). |
+| **Trust boundary crossed** | Places frames onto the overlay **as a tenant host** (reach) and rewrites the VTEP's `{MAC → VTEP IP}` forwarding table (poison). Crosses the underlay→overlay boundary *and* the data-plane MAC-learning trust the fabric extends to any decapsulated frame. |
+| **Blast radius** | Reach = a foothold proof. Poison = the VTEP floods the victim MAC's (or all unknown-unicast/broadcast) traffic **to you across the whole VNI** — interception or blackhole of live tenant traffic on every site sharing the segment. The forged FDB entry persists until the VTEP re-learns or ages it; injection of the inner source is one-way unless you hold a return path. |
+| **Am I exposed?** | The scan checks, **plus**: does the fabric let an underlay host rewrite FDB entries at all (flood-and-learn, no EVPN MAC pinning)? Is there any per-VNI source filtering, or does a decapsulated frame's claimed MAC move freely? |
+| **Test it safely** | [Practice](#practice) below — the lab's VTEP learns `MAC → attacker` straight from the data plane, with no source check. |
+| **Fix it** | [Hardening](#hardening) below — an EVPN control plane signals MAC/IP learning over BGP, so a VTEP won't accept a data-plane MAC move from an unknown peer. |
 
 ## 3. Route — peer a protocol across the overlay and inject
 
@@ -139,6 +171,22 @@ sudo -E uv run routopsy --vxlan-connect 192.0.2.50 --vxlan-vni 5000 --vxlan-disc
   Also note **RouterOS 7.20+ needs an explicit BGP instance** before a
   connection (`/routing/bgp/instance/add …` then `/routing/bgp/connection add
   instance=…`) — the old instance-less v7 syntax errors with *missing instance*.
+
+### Threat model
+
+`--vxlan-connect` elevates the data-plane foothold into a **routing adjacency**: a
+kernel VTEP on the overlay lets Routopsy's weaponised engine peer OSPF/BGP across it
+and inject a route — the same route hijack it does on any flat segment, now reaching
+across the stretched overlay.
+
+| | |
+|---|---|
+| **Preconditions** | Everything inject needs, plus a **bare-metal host** to run the kernel VTEP (it hangs some virtio VMs) and an **internal routing speaker reachable across the overlay** to peer with. Against a bridging VTEP, use **BGP** (unicast) — its own OSPF process won't adjacency over bridged multicast. |
+| **Trust boundary crossed** | Crosses the overlay's **routing-trust boundary** on top of the decap: once peered, the attacker is an accepted routing neighbour on the stretched segment and can originate prefixes. |
+| **Blast radius** | Any prefix the overlay routing plane carries. A more-specific wins longest-prefix-match and **steals that traffic across every site on the overlay** — a persistent routing change, not single packets. Blackhole or on-path interception cluster-wide. |
+| **Am I exposed?** | Does the overlay routing run **without authentication** (OSPF/BGP with no MD5/key)? Can any overlay member open an adjacency? Weak keys don't help ([Auth Cracking](Auth-Cracking)). |
+| **Test it safely** | [Practice](#practice) below — OSPF rides the lab overlay between two FRR VTEPs. |
+| **Fix it** | [Hardening](#hardening) below — authenticate the overlay routing, move to an EVPN control plane, and isolate the underlay so no untrusted host can stand up a VTEP in the first place. |
 
 ## Practice
 
